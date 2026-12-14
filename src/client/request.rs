@@ -129,7 +129,6 @@ impl Client {
 
     /// Sends a write with an optional JSON body, never retried after a
     /// 429. Returns the body of the answer.
-    #[expect(dead_code, reason = "used by the domain modules, ADR-0002 §10 step 3")]
     pub(crate) async fn write<B: Serialize + ?Sized>(
         &self,
         method: Method,

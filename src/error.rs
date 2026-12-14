@@ -119,6 +119,9 @@ pub enum Error {
         expected: String,
         /// What reading back found, summarised.
         found: String,
+        /// The write that puts things back as they were before, when there
+        /// is one: perform it with [`Client::undo`](crate::Client::undo).
+        undo: Option<Box<crate::write::Undo>>,
     },
 
     /// A response did not have the shape connectstack relies on.

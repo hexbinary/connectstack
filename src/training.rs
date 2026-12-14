@@ -3,10 +3,15 @@
 
 use jiff::Timestamp;
 
+use std::fmt;
+
+use reqwest::Method;
+
 use crate::Error;
 use crate::client::Client;
 use crate::date::{Date, DateRange};
 use crate::object::{Fields, record};
+use crate::write::{Undo, Written, first_difference, not_reflected};
 
 record!(
     /// Training readiness at one moment of a day. Garmin computes it
@@ -157,7 +162,98 @@ impl HrZones {
     }
 }
 
+/// What a sport's zones are, for comparing what was written with what was
+/// read back.
+#[derive(PartialEq)]
+struct ZoneKey {
+    sport: Option<String>,
+    method: Option<String>,
+    floors: [Option<i64>; 5],
+    max: Option<i64>,
+    resting: Option<i64>,
+    threshold: Option<i64>,
+}
+
+impl fmt::Display for ZoneKey {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let n = |v: Option<i64>| v.map_or_else(|| "-".to_owned(), |v| v.to_string());
+        write!(
+            f,
+            "{} {} floors {} max {} resting {} lthr {}",
+            self.sport.as_deref().unwrap_or("?"),
+            self.method.as_deref().unwrap_or("?"),
+            self.floors.map(n).join("/"),
+            n(self.max),
+            n(self.resting),
+            n(self.threshold)
+        )
+    }
+}
+
+fn zone_key(zones: &HrZones) -> ZoneKey {
+    ZoneKey {
+        sport: zones.sport().map(str::to_owned),
+        method: zones.method().map(str::to_owned),
+        floors: zones.floors(),
+        max: zones.max_heart_rate(),
+        resting: zones.resting_heart_rate(),
+        threshold: zones.lactate_threshold(),
+    }
+}
+
 impl Client {
+    /// **Writes:** replaces the heart-rate zones with `zones`, then reads
+    /// them back to confirm. Garmin replaces every sport's zones at once,
+    /// so pass all of them, as [`Client::hr_zones`] returns them.
+    ///
+    /// # Errors
+    ///
+    /// - [`Error::InvalidRequest`] if `zones` is empty.
+    /// - [`Error::NotReflected`] if a sport sent reads back different (or
+    ///   missing); its `undo` restores the previous zones.
+    /// - Otherwise as [`Client::hr_zones`]; never retried after a 429.
+    pub async fn set_hr_zones(&self, zones: &[HrZones]) -> Result<Written<Vec<HrZones>>, Error> {
+        if zones.is_empty() {
+            return Err(Error::InvalidRequest {
+                reason: "no zones to write: pass every sport's zones",
+            });
+        }
+        let before = self.hr_zones().await?;
+        let url = self.api_path(&["biometric-service", "heartRateZones"], &[]);
+        self.write(Method::PUT, &url, Some(zones)).await?;
+        let after = self.hr_zones().await?;
+        let undo = Undo::SetHrZones {
+            zones: before.clone(),
+        };
+        let expected: Vec<ZoneKey> = zones.iter().map(zone_key).collect();
+        let found: Vec<ZoneKey> = expected
+            .iter()
+            .map(|want| {
+                after
+                    .iter()
+                    .map(zone_key)
+                    .find(|got| got.sport == want.sport)
+                    .unwrap_or(ZoneKey {
+                        sport: want.sport.clone(),
+                        method: None,
+                        floors: [None; 5],
+                        max: None,
+                        resting: None,
+                        threshold: None,
+                    })
+            })
+            .collect();
+        if let Some((expected, found)) = first_difference(&expected, &found) {
+            return Err(not_reflected(expected, found, Some(undo)));
+        }
+        Ok(Written {
+            before: Some(before),
+            after: Some(after),
+            verified: true,
+            undo: Some(undo),
+        })
+    }
+
     /// The day's training readiness, every time Garmin computed it.
     ///
     /// # Errors

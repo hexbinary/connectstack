@@ -32,6 +32,7 @@ mod token;
 pub mod training;
 pub mod wellness;
 pub mod workouts;
+pub mod write;
 
 pub use client::{AuthStatus, Client, ClientBuilder, LoginStatus, PasswordSource};
 pub use date::{Date, DateRange};
@@ -43,6 +44,7 @@ pub use profile::{SocialProfile, UserSettings};
 pub use series::Sample;
 pub use session::{MfaContinuation, SessionState};
 pub use token::TokenSet;
+pub use write::{Undo, Written};
 
 // Types from other crates that appear in connectstack's API, re-exported so
 // a caller does not have to depend on those crates (and match their

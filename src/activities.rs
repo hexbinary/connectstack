@@ -4,11 +4,16 @@
 use jiff::Timestamp;
 use jiff::civil::DateTime;
 
+use std::fmt;
+
+use reqwest::Method;
+
 use crate::Error;
 use crate::client::Client;
 use crate::date::DateRange;
 use crate::ids::{ActivityId, DeviceId};
 use crate::object::{Fields, record};
+use crate::write::{Undo, Written, first_difference, not_reflected};
 
 /// Most pages [`Client::activities_between`] reads before giving up:
 /// 10,000 activities at 100 a page. A server that never sends an empty
@@ -89,7 +94,8 @@ pub struct ActivityQuery {
     pub limit: u32,
     /// Only those started within these days.
     pub range: Option<DateRange>,
-    /// Only this type, e.g. `"running"`.
+    /// Only this parent type, e.g. `"running"`; see
+    /// [`ActivityQuery::of_type`].
     pub activity_type: Option<String>,
 }
 
@@ -121,7 +127,10 @@ impl ActivityQuery {
         self
     }
 
-    /// Only this type, e.g. `"running"`.
+    /// Only this type. Garmin filters by **parent** type keys only
+    /// (`"running"`, `"cycling"`, `"fitness_equipment"`, ...): a child key
+    /// such as `"strength_training"` is refused with HTTP 400. To find
+    /// those, list by parent and check [`ActivitySummary::type_key`].
     #[must_use]
     pub fn of_type(mut self, activity_type: impl Into<String>) -> Self {
         self.activity_type = Some(activity_type.into());
@@ -380,7 +389,89 @@ impl<'a> ExerciseSet<'a> {
     }
 }
 
+/// What a set is, for comparing what was written with what was read back:
+/// type, exercise, repetitions, and weight to the gram.
+#[derive(PartialEq)]
+struct SetKey {
+    set_type: Option<String>,
+    exercise: Option<(String, Option<String>)>,
+    repetitions: Option<i64>,
+    grams: Option<i64>,
+}
+
+impl fmt::Display for SetKey {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.set_type.as_deref().unwrap_or("?"))?;
+        if let Some((category, name)) = &self.exercise {
+            write!(f, " {category}/{}", name.as_deref().unwrap_or("-"))?;
+        }
+        if let Some(reps) = self.repetitions {
+            write!(f, " x{reps}")?;
+        }
+        if let Some(grams) = self.grams {
+            write!(f, " @{grams}g")?;
+        }
+        Ok(())
+    }
+}
+
+fn set_keys(sets: &ExerciseSets) -> Vec<SetKey> {
+    sets.sets()
+        .map(|set| SetKey {
+            set_type: set.set_type().map(str::to_owned),
+            exercise: set
+                .exercise()
+                .map(|(c, n)| (c.to_owned(), n.map(str::to_owned))),
+            repetitions: set.repetitions(),
+            #[allow(clippy::cast_possible_truncation, reason = "grams fit in i64")]
+            grams: set.weight().map(|w| w.round() as i64),
+        })
+        .collect()
+}
+
 impl Client {
+    /// **Writes:** replaces every set of the activity `sets.id()` names
+    /// with `sets`, then reads them back to confirm.
+    ///
+    /// Build `sets` from JSON with `serde_json::from_value`, in the shape
+    /// [`Client::exercise_sets`] returns (`activityId`, `exerciseSets`).
+    /// The result's `undo` puts the previous sets back.
+    ///
+    /// # Errors
+    ///
+    /// - [`Error::NotReflected`] if the sets read back differ in type,
+    ///   exercise, repetitions or weight; its `undo` restores the previous
+    ///   sets.
+    /// - [`Error::RateLimited`]: never retried; read the sets to see
+    ///   whether it landed.
+    /// - Otherwise as [`Client::exercise_sets`].
+    pub async fn set_exercise_sets(
+        &self,
+        sets: &ExerciseSets,
+    ) -> Result<Written<ExerciseSets>, Error> {
+        let id = sets.id();
+        let before = self.exercise_sets(id).await?;
+        let path_id = id.to_string();
+        let url = self.api_path(
+            &["activity-service", "activity", &path_id, "exerciseSets"],
+            &[],
+        );
+        self.write(Method::PUT, &url, Some(sets)).await?;
+        let after = self.exercise_sets(id).await?;
+        let undo = Undo::SetExerciseSets {
+            sets: before.clone(),
+        };
+        if let Some((expected, found)) = first_difference(&set_keys(sets), &set_keys(&after)) {
+            return Err(not_reflected(expected, found, Some(undo)));
+        }
+        Ok(Written {
+            before: Some(before),
+            after: Some(after),
+            verified: true,
+            undo: Some(undo),
+        })
+    }
+
     /// One page of activities, newest first.
     ///
     /// # Errors
