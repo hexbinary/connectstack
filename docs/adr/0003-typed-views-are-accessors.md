@@ -1,6 +1,6 @@
 # ADR-0003 · Typed views are accessors over the JSON as it came
 
-**Status:** proposed (2026-12-14) · **Decides:** how ADR-0002 §2's
+**Status:** accepted (2026-12-14) · **Decides:** how ADR-0002 §2's
 lossless typed views are built. Refines ADR-0002 §2 (the mechanism only;
 its goals stand). The CLI's ADR becomes ADR-0004.
 
