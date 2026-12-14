@@ -1,7 +1,7 @@
 # `make check` is what CI runs, minus the MSRV and per-feature jobs.
 # Nothing merges red.
 
-.PHONY: check fmt fmt-check lint test doc deny tools \
+.PHONY: check fmt fmt-check lint test doc deny tools keychain-test \
 	linux-image linux-check linux-shell
 
 check: fmt-check lint test doc deny
@@ -24,6 +24,12 @@ doc:
 
 deny:
 	cargo deny check
+
+# macOS only: the Keychain tests, which create and delete uniquely named
+# items in the login Keychain. Needs a login session (not ssh: use
+# ~/personal/fitcoach-v2/scripts/gui-run.sh there).
+keychain-test:
+	cargo test --features keychain-macos --lib store::keychain -- --include-ignored
 
 # One-time install of the cargo subcommands `check` uses.
 tools:

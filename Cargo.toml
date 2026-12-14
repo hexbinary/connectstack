@@ -20,9 +20,44 @@ keywords = ["garmin", "fitness", "api-client", "running"]
 categories = ["api-bindings", "web-programming::http-client"]
 # Not published until a release ADR says so.
 publish = false
-include = ["/src/**/*.rs", "/README.md", "/LICENSE-APACHE", "/LICENSE-MIT"]
+include = ["/src/**/*.rs", "/README.md", "/LICENSE-APACHE", "/LICENSE-MIT", "/LICENSE-THIRD-PARTY"]
 
 [dependencies]
+# Versions match spinstack's, so an application using both builds each
+# crate once (ADR-0001 §12). Each one's reason is in docs/practices.md.
+base64 = "0.23.1"
+jiff = { version = "1.1.1", default-features = false, features = ["std", "serde"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "json", "form"] }
+secrecy = "0.10.3"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+serde_path_to_error = "0.1.20"
+thiserror = "2.0.21"
+tokio = { version = "1.54.2", default-features = false, features = ["sync", "rt", "time"] }
+tracing = { version = "0.1.44", default-features = false, features = ["std"] }
+url = { version = "2.5.9", features = ["serde"] }
+zeroize = "1.9.2"
+aws-lc-rs = { version = "1.20.0", default-features = false, features = ["aws-lc-sys"], optional = true }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+security-framework = { version = "3.7.0", default-features = false, optional = true }
+
+[features]
+# Encrypted session file for machines without an OS credential store
+# (spinstack ADR-0002 §4).
+encrypted-file = ["dep:aws-lc-rs"]
+# The macOS Keychain as a session store and password source (spinstack
+# ADR-0002 §3). Does nothing on other platforms.
+keychain-macos = ["dep:security-framework"]
+
+[dev-dependencies]
+tempfile = "3.27.0"
+tokio = { version = "1.54.2", default-features = false, features = ["macros", "rt", "rt-multi-thread", "time"] }
+wiremock = "0.6.5"
+
+[package.metadata.docs.rs]
+all-features = true
+targets = ["x86_64-unknown-linux-gnu", "aarch64-apple-darwin"]
 
 [lints]
 workspace = true
