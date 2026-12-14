@@ -66,3 +66,12 @@ the test. Fixtures and tokens are invented.
 
 Live checks are examples the owner runs in their own terminal, with their
 go-ahead each time: `examples/probe.rs` (ADR-0001 §9).
+
+## Releases (ADR-0005)
+
+As spinstack's: one version and one tag for both crates; a tag makes a
+draft GitHub release with binaries for macOS and static Linux, the
+library's `.crate`, `SHA256SUMS` and a build attestation per file;
+publishing the draft publishes both crates to crates.io by trusted
+publishing, no stored token. Every archive carries `LICENSE-THIRD-PARTY`.
+Steps: `docs/releasing.md`.

@@ -1,7 +1,7 @@
 # connectstack-cli
 
 `connectstack`: Garmin Connect from the command line, for AI agents and
-people, built on the [connectstack](../README.md) library. Your own
+people, built on the [connectstack](https://github.com/hexbinary/connectstack/blob/main/README.md) library. Your own
 wellness, training, activities, workouts and Garmin's exercise catalog.
 
 **Not affiliated with, endorsed by or supported by Garmin.**
@@ -29,4 +29,5 @@ connectstack schema    # every command, flag, summary field and exit code
   and no unattended login within 6 hours of the last, 24 after a
   failure, 48 after a 429.
 
-Design: [ADR-0004](../docs/adr/0004-agent-friendly-cli.md).
+Install: [the main README](https://github.com/hexbinary/connectstack/blob/main/README.md#install). Design:
+[ADR-0004](https://github.com/hexbinary/connectstack/blob/main/docs/adr/0004-agent-friendly-cli.md).

@@ -9,9 +9,11 @@ repository = "https://github.com/hexbinary/connectstack"
 readme = "README.md"
 keywords = ["garmin", "fitness", "cli", "running"]
 categories = ["command-line-utilities"]
-# Not published until a release ADR says so.
-publish = false
-include = ["/src/**/*.rs", "/README.md", "/LICENSE-APACHE", "/LICENSE-MIT"]
+# Released as binaries on GitHub and published to crates.io with the
+# library (ADR-0005). The licence files are links to the repository's,
+# which `cargo package` stores as files.
+publish = ["crates-io"]
+include = ["/src/**/*.rs", "/README.md", "/LICENSE-APACHE", "/LICENSE-MIT", "/LICENSE-THIRD-PARTY"]
 
 [[bin]]
 name = "connectstack"
@@ -21,7 +23,9 @@ path = "src/main.rs"
 doc = false
 
 [dependencies]
-connectstack = { path = "..", features = ["encrypted-file", "keychain-macos", "fit-unzip"] }
+# `path` here, `version` on crates.io: exactly the workspace version
+# (ADR-0005 §4), bumped with it at every release.
+connectstack = { version = "=0.0.0", path = "..", features = ["encrypted-file", "keychain-macos", "fit-unzip"] }
 # As spinstack's CLI (ADR-0004 §1): help, subcommands and `schema` from one
 # definition; no colour, no terminal-width wrapping.
 clap = { version = "4.6.10", default-features = false, features = ["std", "derive", "help", "usage", "error-context", "suggestions", "env"] }

@@ -18,9 +18,11 @@ readme = "README.md"
 repository = "https://github.com/hexbinary/connectstack"
 keywords = ["garmin", "fitness", "api-client", "running"]
 categories = ["api-bindings", "web-programming::http-client"]
-# Not published until a release ADR says so.
-publish = false
-include = ["/src/**/*.rs", "/README.md", "/LICENSE-APACHE", "/LICENSE-MIT", "/LICENSE-THIRD-PARTY"]
+# Released on GitHub and published to crates.io from one tag (ADR-0005).
+publish = ["crates-io"]
+# What the package contains: sources, README, changelog and licences.
+# Tests, fixtures, examples and docs stay in the repository.
+include = ["/src/**/*.rs", "/README.md", "/CHANGELOG.md", "/LICENSE-APACHE", "/LICENSE-MIT", "/LICENSE-THIRD-PARTY"]
 
 [dependencies]
 # Versions match spinstack's, so an application using both builds each
