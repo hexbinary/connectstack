@@ -1,0 +1,1099 @@
+{
+  "commands": [
+    {
+      "about": "Log in with your Garmin password, once (a human step)",
+      "arguments": [],
+      "command": "connectstack auth login",
+      "examples": [
+        "connectstack auth login --identity identity.json --username you@example.com --remember"
+      ],
+      "flags": [
+        {
+          "flag": "--identity",
+          "help": "The app identity file (docs/app-identity.md). Needed the first time; kept in the settings directory afterwards",
+          "takes_value": true
+        },
+        {
+          "flag": "--username",
+          "help": "Your Garmin username (email). Needed the first time",
+          "takes_value": true
+        },
+        {
+          "default": "false",
+          "flag": "--password-stdin",
+          "help": "Read the password from standard input instead of a prompt",
+          "takes_value": false
+        },
+        {
+          "default": "false",
+          "flag": "--remember",
+          "help": "Keep the password for unattended re-login: in the Keychain, or encrypted beside the session with --store encrypted",
+          "takes_value": false
+        },
+        {
+          "flag": "--store",
+          "help": "Where to keep the session: the macOS Keychain (needs a desktop session) or encrypted files (ssh, Linux). Default: keychain on macOS at the desktop, encrypted otherwise; then as before",
+          "takes_value": true,
+          "values": [
+            "keychain",
+            "encrypted"
+          ]
+        },
+        {
+          "default": "false",
+          "flag": "--force",
+          "help": "Log in even inside a 429 block. Each try extends Garmin's block",
+          "takes_value": false
+        }
+      ],
+      "writes": false
+    },
+    {
+      "about": "Finish a login that is waiting for its one-time code",
+      "arguments": [],
+      "command": "connectstack auth mfa",
+      "examples": [
+        "connectstack auth mfa --code 123456"
+      ],
+      "flags": [
+        {
+          "flag": "--code",
+          "help": "The code Garmin sent",
+          "takes_value": true
+        },
+        {
+          "default": "false",
+          "flag": "--code-stdin",
+          "help": "Read the code from standard input",
+          "takes_value": false
+        }
+      ],
+      "writes": false
+    },
+    {
+      "about": "Whether a login is usable, when it expires, and the login guard's state. Sends nothing to Garmin",
+      "arguments": [],
+      "command": "connectstack auth status",
+      "flags": [],
+      "writes": false
+    },
+    {
+      "about": "Renew the tokens now (they renew by themselves when needed)",
+      "arguments": [],
+      "command": "connectstack auth refresh",
+      "flags": [],
+      "writes": false
+    },
+    {
+      "about": "Forget the tokens (and with --forget-password the password). The login guard's record is kept",
+      "arguments": [],
+      "command": "connectstack auth logout",
+      "flags": [
+        {
+          "default": "false",
+          "flag": "--forget-password",
+          "help": "Also delete the remembered password",
+          "takes_value": false
+        }
+      ],
+      "writes": false
+    },
+    {
+      "about": "The account's profile: display name, name, preferences",
+      "arguments": [],
+      "command": "connectstack profile",
+      "flags": [],
+      "summary_fields": [
+        "display_name",
+        "full_name"
+      ],
+      "writes": false
+    },
+    {
+      "about": "The account's settings: units, formats, physical data, sleep times",
+      "arguments": [],
+      "command": "connectstack settings",
+      "flags": [],
+      "summary_fields": [
+        "measurement_system",
+        "first_day_of_week",
+        "lactate_threshold_hr",
+        "available_training_days"
+      ],
+      "writes": false
+    },
+    {
+      "about": "The devices registered to the account",
+      "arguments": [],
+      "command": "connectstack devices list",
+      "flags": [],
+      "summary_fields": [
+        "id",
+        "name",
+        "product",
+        "status",
+        "primary",
+        "firmware"
+      ],
+      "writes": false
+    },
+    {
+      "about": "One device's settings (about 135 fields; use --fields)",
+      "arguments": [
+        {
+          "help": "The device id, as `devices list` prints it",
+          "name": "id",
+          "required": true,
+          "takes_value": true
+        }
+      ],
+      "command": "connectstack devices settings",
+      "flags": [],
+      "summary_fields": [
+        "device_id",
+        "field_count"
+      ],
+      "writes": false
+    },
+    {
+      "about": "The device that last uploaded",
+      "arguments": [],
+      "command": "connectstack devices last-used",
+      "flags": [],
+      "summary_fields": [
+        "device_id",
+        "name",
+        "last_upload"
+      ],
+      "writes": false
+    },
+    {
+      "about": "The day's totals: steps, calories, heart rate, stress, body battery",
+      "arguments": [],
+      "command": "connectstack wellness summary",
+      "examples": [
+        "connectstack wellness summary --date yesterday"
+      ],
+      "flags": [
+        {
+          "default": "today",
+          "flag": "--date",
+          "help": "The day: `YYYY-MM-DD`, `today` or `yesterday` (in this machine's time zone)",
+          "takes_value": true
+        }
+      ],
+      "summary_fields": [
+        "date",
+        "steps",
+        "distance_m",
+        "resting_hr",
+        "min_hr",
+        "max_hr",
+        "stress_avg",
+        "body_battery_low",
+        "body_battery_high",
+        "kcal_total",
+        "kcal_active",
+        "intensity_min_moderate",
+        "intensity_min_vigorous",
+        "sleep_s"
+      ],
+      "writes": false
+    },
+    {
+      "about": "The night's sleep, filed under the day it ended",
+      "arguments": [],
+      "command": "connectstack wellness sleep",
+      "flags": [
+        {
+          "default": "today",
+          "flag": "--date",
+          "help": "The day: `YYYY-MM-DD`, `today` or `yesterday` (in this machine's time zone)",
+          "takes_value": true
+        }
+      ],
+      "summary_fields": [
+        "date",
+        "start",
+        "end",
+        "sleep_s",
+        "deep_s",
+        "light_s",
+        "rem_s",
+        "awake_s",
+        "score",
+        "resting_hr",
+        "hrv_ms"
+      ],
+      "writes": false
+    },
+    {
+      "about": "The night's heart-rate variability",
+      "arguments": [],
+      "command": "connectstack wellness hrv",
+      "flags": [
+        {
+          "default": "today",
+          "flag": "--date",
+          "help": "The day: `YYYY-MM-DD`, `today` or `yesterday` (in this machine's time zone)",
+          "takes_value": true
+        }
+      ],
+      "summary_fields": [
+        "date",
+        "last_night_ms",
+        "weekly_avg_ms",
+        "status",
+        "readings"
+      ],
+      "writes": false
+    },
+    {
+      "about": "Body battery: charged, drained, readings",
+      "arguments": [],
+      "command": "connectstack wellness body-battery",
+      "flags": [
+        {
+          "default": "today",
+          "flag": "--date",
+          "help": "The day: `YYYY-MM-DD`, `today` or `yesterday` (in this machine's time zone)",
+          "takes_value": true
+        },
+        {
+          "default": "false",
+          "flag": "--samples",
+          "help": "Include the time series (readings through the day or activity)",
+          "takes_value": false
+        },
+        {
+          "default": "1",
+          "flag": "--every",
+          "help": "Keep every Nth reading of the series",
+          "takes_value": true
+        }
+      ],
+      "summary_fields": [
+        "date",
+        "charged",
+        "drained",
+        "sample_count",
+        "samples"
+      ],
+      "writes": false
+    },
+    {
+      "about": "Stress: average, maximum, readings",
+      "arguments": [],
+      "command": "connectstack wellness stress",
+      "flags": [
+        {
+          "default": "today",
+          "flag": "--date",
+          "help": "The day: `YYYY-MM-DD`, `today` or `yesterday` (in this machine's time zone)",
+          "takes_value": true
+        },
+        {
+          "default": "false",
+          "flag": "--samples",
+          "help": "Include the time series (readings through the day or activity)",
+          "takes_value": false
+        },
+        {
+          "default": "1",
+          "flag": "--every",
+          "help": "Keep every Nth reading of the series",
+          "takes_value": true
+        }
+      ],
+      "summary_fields": [
+        "date",
+        "avg",
+        "max",
+        "sample_count",
+        "samples"
+      ],
+      "writes": false
+    },
+    {
+      "about": "Heart rate: resting, range, readings",
+      "arguments": [],
+      "command": "connectstack wellness heart-rate",
+      "flags": [
+        {
+          "default": "today",
+          "flag": "--date",
+          "help": "The day: `YYYY-MM-DD`, `today` or `yesterday` (in this machine's time zone)",
+          "takes_value": true
+        },
+        {
+          "default": "false",
+          "flag": "--samples",
+          "help": "Include the time series (readings through the day or activity)",
+          "takes_value": false
+        },
+        {
+          "default": "1",
+          "flag": "--every",
+          "help": "Keep every Nth reading of the series",
+          "takes_value": true
+        }
+      ],
+      "summary_fields": [
+        "date",
+        "resting",
+        "resting_7d_avg",
+        "min",
+        "max",
+        "sample_count",
+        "samples"
+      ],
+      "writes": false
+    },
+    {
+      "about": "Weigh-ins over a range of days",
+      "arguments": [],
+      "command": "connectstack wellness weigh-ins",
+      "flags": [
+        {
+          "flag": "--from",
+          "help": "The first day (`YYYY-MM-DD`, `today`, `yesterday`). Default: 29 days before --to",
+          "takes_value": true
+        },
+        {
+          "default": "today",
+          "flag": "--to",
+          "help": "The last day. Default: today",
+          "takes_value": true
+        }
+      ],
+      "summary_fields": [
+        "date",
+        "at",
+        "weight_kg",
+        "bmi",
+        "body_fat_pct",
+        "source"
+      ],
+      "writes": false
+    },
+    {
+      "about": "Training readiness, each time Garmin computed it that day",
+      "arguments": [],
+      "command": "connectstack training readiness",
+      "flags": [
+        {
+          "default": "today",
+          "flag": "--date",
+          "help": "The day: `YYYY-MM-DD`, `today` or `yesterday` (in this machine's time zone)",
+          "takes_value": true
+        }
+      ],
+      "summary_fields": [
+        "date",
+        "at",
+        "score",
+        "level",
+        "recovery_min"
+      ],
+      "writes": false
+    },
+    {
+      "about": "Training status as of the day",
+      "arguments": [],
+      "command": "connectstack training status",
+      "flags": [
+        {
+          "default": "today",
+          "flag": "--date",
+          "help": "The day: `YYYY-MM-DD`, `today` or `yesterday` (in this machine's time zone)",
+          "takes_value": true
+        }
+      ],
+      "summary_fields": [
+        "date",
+        "status",
+        "devices"
+      ],
+      "writes": false
+    },
+    {
+      "about": "VO2 max for each day in the range that has one",
+      "arguments": [],
+      "command": "connectstack training vo2max",
+      "flags": [
+        {
+          "flag": "--from",
+          "help": "The first day (`YYYY-MM-DD`, `today`, `yesterday`). Default: 29 days before --to",
+          "takes_value": true
+        },
+        {
+          "default": "today",
+          "flag": "--to",
+          "help": "The last day. Default: today",
+          "takes_value": true
+        }
+      ],
+      "summary_fields": [
+        "date",
+        "vo2max",
+        "vo2max_cycling"
+      ],
+      "writes": false
+    },
+    {
+      "about": "Heart-rate zones, per sport",
+      "arguments": [],
+      "command": "connectstack training zones",
+      "flags": [],
+      "summary_fields": [
+        "sport",
+        "method",
+        "floors",
+        "max_hr",
+        "resting_hr",
+        "lthr"
+      ],
+      "writes": false
+    },
+    {
+      "about": "[writes] Replace every sport's heart-rate zones",
+      "arguments": [],
+      "changes": "replaces every sport's heart-rate zones",
+      "command": "connectstack training zones-set",
+      "examples": [
+        "connectstack training zones --fields all > zones.json",
+        "connectstack training zones-set --from zones.json --yes"
+      ],
+      "flags": [
+        {
+          "flag": "--from",
+          "help": "The zones, as JSON. `-` reads standard input",
+          "required": true,
+          "takes_value": true
+        },
+        {
+          "default": "false",
+          "flag": "--yes",
+          "help": "Confirm replacing the whole state. Without it the command refuses (exit 2); --dry-run needs no confirmation",
+          "takes_value": false
+        },
+        {
+          "default": "false",
+          "flag": "--dry-run",
+          "help": "Show what would change, from a fresh read, without changing anything",
+          "takes_value": false
+        }
+      ],
+      "undo": "run `connectstack undo --from` on its output: puts the previous zones back",
+      "writes": true
+    },
+    {
+      "about": "Activities, newest first",
+      "arguments": [],
+      "command": "connectstack activities list",
+      "examples": [
+        "connectstack activities list --limit 5",
+        "connectstack activities list --from 2026-01-01 --to 2026-01-31 --type running"
+      ],
+      "flags": [
+        {
+          "flag": "--from",
+          "help": "Only those started on or after this day",
+          "takes_value": true
+        },
+        {
+          "flag": "--to",
+          "help": "Only those started on or before this day. Default: today, when --from is given",
+          "takes_value": true
+        },
+        {
+          "flag": "--type",
+          "help": "Only this parent type, e.g. `running`, `cycling`, `fitness_equipment` (Garmin refuses child types such as `strength_training`; filter on `type` instead)",
+          "takes_value": true
+        },
+        {
+          "default": "10",
+          "flag": "--limit",
+          "help": "Items per page",
+          "takes_value": true
+        },
+        {
+          "default": "0",
+          "flag": "--page",
+          "help": "Which page, from 0. A full page says which flags fetch the next one (`\"next\"` in JSON)",
+          "takes_value": true
+        }
+      ],
+      "summary_fields": [
+        "id",
+        "name",
+        "type",
+        "start",
+        "start_local",
+        "duration_s",
+        "distance_m",
+        "avg_hr",
+        "kcal"
+      ],
+      "writes": false
+    },
+    {
+      "about": "One activity",
+      "arguments": [
+        {
+          "help": "The activity id, as `activities list` prints it",
+          "name": "id",
+          "required": true,
+          "takes_value": true
+        }
+      ],
+      "command": "connectstack activities get",
+      "flags": [],
+      "summary_fields": [
+        "id",
+        "name",
+        "type",
+        "start",
+        "start_local",
+        "time_zone",
+        "duration_s",
+        "distance_m",
+        "avg_hr",
+        "kcal",
+        "device_id"
+      ],
+      "writes": false
+    },
+    {
+      "about": "An activity's recorded samples: metric names and counts by default",
+      "arguments": [
+        {
+          "help": "The activity id",
+          "name": "id",
+          "required": true,
+          "takes_value": true
+        }
+      ],
+      "command": "connectstack activities details",
+      "examples": [
+        "connectstack activities details 12345678901 --metrics directHeartRate,directSpeed --every 10"
+      ],
+      "flags": [
+        {
+          "default": "2000",
+          "flag": "--max-samples",
+          "help": "Samples to ask Garmin for (it thins the recording to this many)",
+          "takes_value": true
+        },
+        {
+          "flag": "--metrics",
+          "help": "Print these metrics' values (Garmin's keys, as the summary lists them)",
+          "takes_value": true
+        },
+        {
+          "default": "1",
+          "flag": "--every",
+          "help": "Keep every Nth sample of the metrics printed",
+          "takes_value": true
+        }
+      ],
+      "summary_fields": [
+        "id",
+        "samples",
+        "metrics",
+        "series"
+      ],
+      "writes": false
+    },
+    {
+      "about": "An activity's laps",
+      "arguments": [
+        {
+          "help": "The activity id",
+          "name": "id",
+          "required": true,
+          "takes_value": true
+        }
+      ],
+      "command": "connectstack activities splits",
+      "flags": [],
+      "summary_fields": [
+        "id",
+        "laps"
+      ],
+      "writes": false
+    },
+    {
+      "about": "A strength activity's exercise sets",
+      "arguments": [
+        {
+          "help": "The activity id",
+          "name": "id",
+          "required": true,
+          "takes_value": true
+        }
+      ],
+      "command": "connectstack activities sets",
+      "flags": [],
+      "summary_fields": [
+        "id",
+        "sets"
+      ],
+      "writes": false
+    },
+    {
+      "about": "[writes] Replace a strength activity's exercise sets",
+      "arguments": [],
+      "changes": "replaces every exercise set of one activity",
+      "command": "connectstack activities sets-set",
+      "examples": [
+        "connectstack activities sets 12345678901 --fields all > sets.json",
+        "connectstack activities sets-set --from sets.json --yes"
+      ],
+      "flags": [
+        {
+          "flag": "--from",
+          "help": "The sets, as JSON. `-` reads standard input",
+          "required": true,
+          "takes_value": true
+        },
+        {
+          "default": "false",
+          "flag": "--yes",
+          "help": "Confirm replacing the whole state. Without it the command refuses (exit 2); --dry-run needs no confirmation",
+          "takes_value": false
+        },
+        {
+          "default": "false",
+          "flag": "--dry-run",
+          "help": "Show what would change, from a fresh read, without changing anything",
+          "takes_value": false
+        }
+      ],
+      "undo": "run `connectstack undo --from` on its output: puts the previous sets back",
+      "writes": true
+    },
+    {
+      "about": "Save the FIT file the device recorded (a local file; the account is not changed)",
+      "arguments": [
+        {
+          "help": "The activity id",
+          "name": "id",
+          "required": true,
+          "takes_value": true
+        }
+      ],
+      "command": "connectstack activities fit",
+      "flags": [
+        {
+          "flag": "--out",
+          "help": "Where to write it",
+          "required": true,
+          "takes_value": true
+        }
+      ],
+      "writes": false
+    },
+    {
+      "about": "The workout library, newest first",
+      "arguments": [],
+      "command": "connectstack workouts list",
+      "flags": [
+        {
+          "default": "10",
+          "flag": "--limit",
+          "help": "Items per page",
+          "takes_value": true
+        },
+        {
+          "default": "0",
+          "flag": "--page",
+          "help": "Which page, from 0. A full page says which flags fetch the next one (`\"next\"` in JSON)",
+          "takes_value": true
+        }
+      ],
+      "summary_fields": [
+        "id",
+        "name",
+        "sport",
+        "updated",
+        "estimate_s"
+      ],
+      "writes": false
+    },
+    {
+      "about": "One workout, with its steps",
+      "arguments": [
+        {
+          "help": "The workout id, as `workouts list` prints it",
+          "name": "id",
+          "required": true,
+          "takes_value": true
+        }
+      ],
+      "command": "connectstack workouts get",
+      "flags": [],
+      "summary_fields": [
+        "id",
+        "name",
+        "sport",
+        "description",
+        "steps"
+      ],
+      "writes": false
+    },
+    {
+      "about": "One calendar entry",
+      "arguments": [
+        {
+          "help": "The entry's id, as `workouts schedule` prints it",
+          "name": "id",
+          "required": true,
+          "takes_value": true
+        }
+      ],
+      "command": "connectstack workouts scheduled",
+      "flags": [],
+      "summary_fields": [
+        "id",
+        "date",
+        "workout_id"
+      ],
+      "writes": false
+    },
+    {
+      "about": "[writes] Add a workout to the library",
+      "arguments": [],
+      "changes": "adds a workout to the library",
+      "command": "connectstack workouts create",
+      "examples": [
+        "connectstack workouts create --from intervals.json"
+      ],
+      "flags": [
+        {
+          "flag": "--from",
+          "help": "The workout, as JSON. `-` reads standard input",
+          "required": true,
+          "takes_value": true
+        },
+        {
+          "default": "false",
+          "flag": "--dry-run",
+          "help": "Show what would change, from a fresh read, without changing anything",
+          "takes_value": false
+        }
+      ],
+      "undo": "run `connectstack undo --from` on its output: deletes it",
+      "writes": true
+    },
+    {
+      "about": "[writes] Delete a workout from the library",
+      "arguments": [
+        {
+          "help": "The workout id",
+          "name": "id",
+          "required": true,
+          "takes_value": true
+        }
+      ],
+      "changes": "deletes a workout from the library",
+      "command": "connectstack workouts delete",
+      "flags": [
+        {
+          "default": "false",
+          "flag": "--dry-run",
+          "help": "Show what would change, from a fresh read, without changing anything",
+          "takes_value": false
+        }
+      ],
+      "undo": "run `connectstack undo --from` on its output: creates it again, with a new id",
+      "writes": true
+    },
+    {
+      "about": "[writes] Put a workout on the calendar",
+      "arguments": [
+        {
+          "help": "The workout id",
+          "name": "id",
+          "required": true,
+          "takes_value": true
+        }
+      ],
+      "changes": "adds a workout to the calendar",
+      "command": "connectstack workouts schedule",
+      "examples": [
+        "connectstack workouts schedule 12345 --date 2026-03-01"
+      ],
+      "flags": [
+        {
+          "flag": "--date",
+          "help": "The day (`YYYY-MM-DD`, `today`, `yesterday`)",
+          "required": true,
+          "takes_value": true
+        },
+        {
+          "default": "false",
+          "flag": "--dry-run",
+          "help": "Show what would change, from a fresh read, without changing anything",
+          "takes_value": false
+        }
+      ],
+      "undo": "run `connectstack undo --from` on its output: removes the entry",
+      "writes": true
+    },
+    {
+      "about": "[writes] Take a workout off the calendar (it stays in the library)",
+      "arguments": [
+        {
+          "help": "The calendar entry's id",
+          "name": "id",
+          "required": true,
+          "takes_value": true
+        }
+      ],
+      "changes": "removes a calendar entry (the workout stays)",
+      "command": "connectstack workouts unschedule",
+      "flags": [
+        {
+          "default": "false",
+          "flag": "--dry-run",
+          "help": "Show what would change, from a fresh read, without changing anything",
+          "takes_value": false
+        }
+      ],
+      "undo": "run `connectstack undo --from` on its output: schedules it again, as a new entry",
+      "writes": true
+    },
+    {
+      "about": "[writes] Send a workout to a device (unverified)",
+      "arguments": [
+        {
+          "help": "The workout id",
+          "name": "id",
+          "required": true,
+          "takes_value": true
+        }
+      ],
+      "changes": "queues a workout for a device's next sync; not verified",
+      "command": "connectstack workouts send",
+      "flags": [
+        {
+          "flag": "--device",
+          "help": "The device id, as `devices list` prints it. Default: the device last used",
+          "takes_value": true
+        },
+        {
+          "default": "false",
+          "flag": "--dry-run",
+          "help": "Show what would change, from a fresh read, without changing anything",
+          "takes_value": false
+        }
+      ],
+      "undo": "none: the workout reaches the device at its next sync",
+      "writes": true
+    },
+    {
+      "about": "Exercises whose name contains the words, ignoring case",
+      "arguments": [
+        {
+          "help": "Words to look for, e.g. `bench press`",
+          "name": "term",
+          "required": true,
+          "takes_value": true
+        }
+      ],
+      "command": "connectstack exercises search",
+      "examples": [
+        "connectstack exercises search \"bench press\""
+      ],
+      "flags": [
+        {
+          "default": "10",
+          "flag": "--limit",
+          "help": "Items per page",
+          "takes_value": true
+        },
+        {
+          "default": "0",
+          "flag": "--page",
+          "help": "Which page, from 0. A full page says which flags fetch the next one (`\"next\"` in JSON)",
+          "takes_value": true
+        }
+      ],
+      "summary_fields": [
+        "category",
+        "name",
+        "display_name",
+        "primary_muscles"
+      ],
+      "writes": false
+    },
+    {
+      "about": "Whether the catalog has a category (and an exercise in it): exits 0 if it does, 6 if not",
+      "arguments": [
+        {
+          "help": "Garmin's category key, e.g. `BENCH_PRESS`",
+          "name": "category",
+          "required": true,
+          "takes_value": true
+        },
+        {
+          "help": "Garmin's exercise key, e.g. `BARBELL_BENCH_PRESS`",
+          "name": "name",
+          "takes_value": true
+        }
+      ],
+      "command": "connectstack exercises check",
+      "examples": [
+        "connectstack exercises check BENCH_PRESS BARBELL_BENCH_PRESS"
+      ],
+      "flags": [],
+      "writes": false
+    },
+    {
+      "about": "[writes] Reverse a write, from the `undo` it printed",
+      "arguments": [],
+      "changes": "reverses an earlier write",
+      "command": "connectstack undo",
+      "examples": [
+        "connectstack workouts delete 12345 > deleted.json",
+        "connectstack undo --from deleted.json"
+      ],
+      "flags": [
+        {
+          "flag": "--from",
+          "help": "A JSON file holding a write's report, a `not_reflected` error, or the undo object itself. `-` reads standard input",
+          "required": true,
+          "takes_value": true
+        },
+        {
+          "default": "false",
+          "flag": "--dry-run",
+          "help": "Show what would change, from a fresh read, without changing anything",
+          "takes_value": false
+        }
+      ],
+      "undo": "the reversed write's own command, run again",
+      "writes": true
+    },
+    {
+      "about": "Every command, flag, summary field and exit code, as JSON",
+      "arguments": [],
+      "command": "connectstack schema",
+      "flags": [],
+      "writes": false
+    },
+    {
+      "about": "The cache's size and entries' ages",
+      "arguments": [],
+      "command": "connectstack cache status",
+      "flags": [],
+      "writes": false
+    },
+    {
+      "about": "Empty the cache",
+      "arguments": [],
+      "command": "connectstack cache clear",
+      "flags": [],
+      "writes": false
+    }
+  ],
+  "errors": "one JSON object on stderr: {\"error\", \"message\", ...details}",
+  "exit_codes": [
+    {
+      "code": 0,
+      "error": null,
+      "meaning": "ok"
+    },
+    {
+      "action": "report it",
+      "code": 1,
+      "error": "internal | local_io | config"
+    },
+    {
+      "action": "fix the command; `flag` names the culprit",
+      "code": 2,
+      "error": "invalid_input | identity"
+    },
+    {
+      "action": "stop and ask the user; `hint` says what to run; `mfa: true` means a code is waiting",
+      "code": 3,
+      "error": "login_required | mfa_rejected | password_unavailable | keychain | store_unreadable"
+    },
+    {
+      "action": "never retry before `until`: repeated logins get the account blocked",
+      "code": 4,
+      "error": "login_cooling_down"
+    },
+    {
+      "action": "wait `retry_after_s` if given, then retry a read once; never retry a write",
+      "code": 5,
+      "error": "rate_limited"
+    },
+    {
+      "action": "check the id",
+      "code": 6,
+      "error": "not_found"
+    },
+    {
+      "action": "stop and ask the user",
+      "code": 7,
+      "error": "write_not_allowed"
+    },
+    {
+      "action": "read the state again; a not_reflected error carries `undo`",
+      "code": 8,
+      "error": "not_reflected | login_rejected | login_blocked"
+    },
+    {
+      "action": "retry later",
+      "code": 9,
+      "error": "upstream | network"
+    },
+    {
+      "action": "report it: Garmin changed something",
+      "code": 10,
+      "error": "decode | archive | login_flow_changed"
+    }
+  ],
+  "global_flags": [
+    {
+      "flag": "--format",
+      "help": "Output format. Default: json when stdout is not a terminal, table when it is",
+      "takes_value": true,
+      "values": [
+        "json",
+        "ndjson",
+        "table"
+      ]
+    },
+    {
+      "flag": "--fields",
+      "help": "What to print of each result. Default: a short summary. `all`: Garmin's object exactly as it came. `a,b.c`: those dotted paths in Garmin's object (applied to each element of a list); an unknown name is an error listing the valid ones",
+      "takes_value": true
+    },
+    {
+      "default": "false",
+      "flag": "--fresh",
+      "help": "Skip the local cache for this command (and store the fresh result). Results from the cache carry `cached_at`",
+      "takes_value": false
+    },
+    {
+      "default": "false",
+      "flag": "--read-only",
+      "help": "Refuse every write (exit 7), for an agent meant only to look. Also set by `\"read_only\": true` in the settings file",
+      "takes_value": false
+    }
+  ],
+  "name": "connectstack",
+  "output": {
+    "fields": "default: a short summary per item (summary_fields); --fields all prints Garmin's object exactly as it came; --fields a,b.c picks dotted paths in Garmin's object (applied to each element of a list); an unknown name is an invalid_input error listing the valid ones",
+    "format": "compact JSON when stdout is not a terminal; --format json|ndjson|table",
+    "lists": "{\"count\", \"next\", \"items\": [...]}; `next` holds the flags for the next page, present when the page is full",
+    "times": "instants ISO 8601 in UTC; `start_local` and dates as Garmin files them (the account's local day)",
+    "units": "in the field name: _s seconds, _m metres, _kg kilograms, _ms milliseconds, _hr beats per minute"
+  },
+  "output_version": 1,
+  "version": "0.0.0",
+  "writes": "commands with \"writes\": true change your Garmin account. Their output is {\"write\": {\"performed\", \"action\", \"changed\", \"before\", \"after\", \"verified\", \"undo\"}}; no read prints a \"write\" key. Each is read back to confirm; `undo` is the write that reverses it, run with `connectstack undo --from FILE`. --dry-run shows the change without making it (performed: false). Whole-state replacements need --yes. --read-only refuses every write (exit 7). Every write is recorded in a local audit log."
+}

@@ -33,6 +33,19 @@ reason here saying why spinstack's choice does not fit.
 | `miniz_oxide` (optional, `fit-unzip`) | The deflate step of reading the FIT file out of Garmin's original-file zip (ADR-0002 §8); the zip itself is read by `src/archive.rs` (one entry, CRC checked, size capped). Pure Rust. Measured: +2 crates (`miniz_oxide`, `adler2`); the `zip` crate would bring a dozen. spinstack has no counterpart. | `with-alloc` |
 | `aws-lc-rs` (optional, `encrypted-file`) | AES-256-GCM for `EncryptedFileStore`, and its random key and nonces. Already built by rustls. | `aws-lc-sys` |
 
+**The command line's direct dependencies** (`cli/`, ADR-0004; the
+library takes none of them): spinstack CLI's, at its versions.
+
+| Crate | Why | Features |
+|---|---|---|
+| `clap` | Arguments, subcommands and help from one definition, which `schema` is generated from too. | `std`, `derive`, `help`, `usage`, `error-context`, `suggestions`, `env`; no colour, no wrapping |
+| `rpassword` | Reads the password at `auth login` without echoing it. | default |
+| `sha2` | Cache file names: a hash of the account and the request. | default |
+| `jiff` | As in the library, plus "today" in the system's time zone for `--date`. | `std`, `serde`, `tz-system`, `tzdb-zoneinfo` |
+| `serde`, `serde_json`, `tokio`, `zeroize` | As in the library. | as the library |
+
+The CLI's tree is 118 crates (spinstack CLI's: 117).
+
 **Not taken from spinstack:** `sha2` and `getrandom` (spinstack's PKCE has
 no counterpart here; the encrypted store takes randomness from
 `aws-lc-rs`, which it uses anyway).

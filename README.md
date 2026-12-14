@@ -12,8 +12,8 @@ Status: the library is complete and checked live against a real account:
 login and refresh, every read (profile, devices, daily wellness, training
 metrics, activities with their samples, splits, exercise sets and original
 FIT file, workouts), every write (each verified by reading back, each
-undoable), and Garmin's exercise catalog. The command-line tool comes
-next. Decisions are recorded in
+undoable), and Garmin's exercise catalog. The command-line tool,
+[`connectstack`](cli/README.md), covers all of it for agents and people. Decisions are recorded in
 [`docs/adr/`](docs/adr/).
 
 ## Logging in

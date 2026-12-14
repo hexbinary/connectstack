@@ -19,6 +19,9 @@ use crate::{Error, SessionState, StoreError};
 /// Names the format, and is bound into the encryption as associated data,
 /// so a file cannot be passed off as another format or version.
 const FORMAT: &str = "connectstack-encrypted-session-v1";
+/// The same for a remembered password: a session file cannot be read as a
+/// password file, nor the other way round.
+const PASSWORD_FORMAT: &str = "connectstack-encrypted-password-v1";
 
 /// A 256-bit key for [`EncryptedFileStore`].
 ///
@@ -123,19 +126,19 @@ struct Sealed {
     ciphertext: String,
 }
 
-fn seal(key: &EncryptionKey, plaintext: &[u8]) -> Result<Vec<u8>, StoreError> {
+fn seal(key: &EncryptionKey, format: &str, plaintext: &[u8]) -> Result<Vec<u8>, StoreError> {
     let mut nonce = [0u8; NONCE_LEN];
     aws_lc_rs::rand::fill(&mut nonce).map_err(|_| StoreError::Corrupt)?;
     let mut buffer = Zeroizing::new(plaintext.to_vec());
     key.cipher()?
         .seal_in_place_append_tag(
             Nonce::assume_unique_for_key(nonce),
-            Aad::from(FORMAT.as_bytes()),
+            Aad::from(format.as_bytes()),
             &mut *buffer,
         )
         .map_err(|_| StoreError::Corrupt)?;
     serde_json::to_vec_pretty(&Sealed {
-        format: FORMAT.to_owned(),
+        format: format.to_owned(),
         nonce: STANDARD.encode(nonce),
         ciphertext: STANDARD.encode(&*buffer),
     })
@@ -143,8 +146,17 @@ fn seal(key: &EncryptionKey, plaintext: &[u8]) -> Result<Vec<u8>, StoreError> {
 }
 
 fn open(key: &EncryptionKey, file: &[u8]) -> Result<SessionState, StoreError> {
+    SessionState::from_json(&open_bytes(key, FORMAT, file)?)
+}
+
+/// The plaintext of a sealed file of `format`, wiped on drop.
+fn open_bytes(
+    key: &EncryptionKey,
+    format: &str,
+    file: &[u8],
+) -> Result<Zeroizing<Vec<u8>>, StoreError> {
     let sealed: Sealed = serde_json::from_slice(file).map_err(|_| StoreError::Corrupt)?;
-    if sealed.format != FORMAT {
+    if sealed.format != format {
         return Err(StoreError::Corrupt);
     }
     let nonce: [u8; NONCE_LEN] = STANDARD
@@ -157,15 +169,100 @@ fn open(key: &EncryptionKey, file: &[u8]) -> Result<SessionState, StoreError> {
             .decode(&sealed.ciphertext)
             .map_err(|_| StoreError::Corrupt)?,
     );
-    let plaintext = key
+    let length = key
         .cipher()?
         .open_in_place(
             Nonce::assume_unique_for_key(nonce),
-            Aad::from(FORMAT.as_bytes()),
+            Aad::from(format.as_bytes()),
             &mut buffer,
         )
-        .map_err(|_| StoreError::Corrupt)?;
-    SessionState::from_json(plaintext)
+        .map_err(|_| StoreError::Corrupt)?
+        .len();
+    buffer.truncate(length);
+    Ok(buffer)
+}
+
+/// An account's password in an encrypted file, for unattended logins
+/// where no OS credential store is available: ssh sessions, Linux
+/// (ADR-0004 §6).
+///
+/// Sealed like [`EncryptedFileStore`] (AES-256-GCM, a key the caller
+/// supplies and keeps elsewhere, owner-only file, atomic writes). Hand it
+/// to the client as its [`PasswordSource`](crate::PasswordSource);
+/// connectstack reads it only when it must log in again.
+#[derive(Debug, Clone)]
+pub struct EncryptedPassword {
+    path: PathBuf,
+    key: EncryptionKey,
+    username: String,
+}
+
+impl EncryptedPassword {
+    /// `username`'s password, kept at `path` under `key`.
+    pub fn new(path: impl Into<PathBuf>, key: EncryptionKey, username: impl Into<String>) -> Self {
+        Self {
+            path: path.into(),
+            key,
+            username: username.into(),
+        }
+    }
+
+    /// Where the file is.
+    #[must_use]
+    pub fn path(&self) -> &Path {
+        &self.path
+    }
+
+    /// Stores (or replaces) the password.
+    ///
+    /// # Errors
+    ///
+    /// [`StoreError::Io`] if the file cannot be written.
+    pub fn save(&self, password: &SecretString) -> Result<(), StoreError> {
+        let sealed = seal(
+            &self.key,
+            PASSWORD_FORMAT,
+            password.expose_secret().as_bytes(),
+        )?;
+        write_atomically(&self.path, &sealed)
+    }
+
+    /// The stored password, if there is one.
+    ///
+    /// # Errors
+    ///
+    /// [`StoreError::Corrupt`] for a wrong key or a damaged file;
+    /// [`StoreError::Io`] if it cannot be read.
+    pub fn load(&self) -> Result<Option<SecretString>, StoreError> {
+        let Some(file) = read_if_present(&self.path)? else {
+            return Ok(None);
+        };
+        let plaintext = open_bytes(&self.key, PASSWORD_FORMAT, &file)?;
+        let text = std::str::from_utf8(&plaintext).map_err(|_| StoreError::Corrupt)?;
+        Ok(Some(SecretString::from(text)))
+    }
+
+    /// Deletes the password, if there is one.
+    ///
+    /// # Errors
+    ///
+    /// [`StoreError::Io`] if the file exists but cannot be removed.
+    pub fn delete(&self) -> Result<(), StoreError> {
+        match std::fs::remove_file(&self.path) {
+            Err(err) if err.kind() != std::io::ErrorKind::NotFound => Err(err.into()),
+            _ => Ok(()),
+        }
+    }
+}
+
+impl From<EncryptedPassword> for crate::PasswordSource {
+    fn from(file: EncryptedPassword) -> Self {
+        let username = file.username.clone();
+        Self::new(username, move || {
+            file.load()?
+                .ok_or_else(|| "no password remembered for this account".into())
+        })
+    }
 }
 
 impl TokenStore for EncryptedFileStore {
@@ -181,7 +278,7 @@ impl TokenStore for EncryptedFileStore {
     fn save<'a>(&'a self, state: &'a SessionState) -> BoxFuture<'a, Result<(), StoreError>> {
         let path = self.file.path().to_owned();
         Box::pin(async move {
-            let sealed = seal(&self.key, &state.to_json()?)?;
+            let sealed = seal(&self.key, FORMAT, &state.to_json()?)?;
             blocking(move || write_atomically(&path, &sealed)).await
         })
     }
@@ -256,6 +353,39 @@ mod tests {
             .await
             .unwrap();
         assert!(matches!(store.load().await, Err(StoreError::Corrupt)));
+    }
+
+    #[tokio::test]
+    async fn a_password_is_sealed_read_as_a_source_and_deleted() {
+        let dir = tempfile::tempdir().unwrap();
+        let key = EncryptionKey::generate().unwrap();
+        let file = EncryptedPassword::new(
+            dir.path().join("password.enc"),
+            key.clone(),
+            "user@example.test",
+        );
+        assert!(file.load().unwrap().is_none());
+        file.save(&SecretString::from("synthetic-password"))
+            .unwrap();
+        let on_disk = std::fs::read_to_string(file.path()).unwrap();
+        assert!(!on_disk.contains("synthetic"), "{on_disk}");
+
+        let source: crate::PasswordSource = file.clone().into();
+        assert_eq!(source.username(), "user@example.test");
+        assert_eq!(
+            source.password().unwrap().expose_secret(),
+            "synthetic-password"
+        );
+
+        // Not readable as a session file, nor with another key.
+        let as_session = EncryptedFileStore::new(file.path(), key);
+        assert!(matches!(as_session.load().await, Err(StoreError::Corrupt)));
+        let other = EncryptedPassword::new(file.path(), EncryptionKey::generate().unwrap(), "u");
+        assert!(matches!(other.load(), Err(StoreError::Corrupt)));
+
+        file.delete().unwrap();
+        file.delete().unwrap();
+        assert!(file.load().unwrap().is_none());
     }
 
     #[test]

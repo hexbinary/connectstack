@@ -82,6 +82,12 @@ impl<'a> Fields<'a> {
         self.0.get(name).filter(|v| !v.is_null())
     }
 
+    /// The fields as a JSON map, as Garmin sent them.
+    #[must_use]
+    pub fn as_map(self) -> &'a Map<String, Value> {
+        self.0
+    }
+
     /// The field names.
     pub fn names(self) -> impl Iterator<Item = &'a str> {
         self.0.keys().map(String::as_str)

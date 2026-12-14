@@ -6,7 +6,7 @@
 //! write is never repeated after a 429 or a timeout.
 
 use jiff::civil::Date;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::Error;
 use crate::activities::ExerciseSets;
@@ -31,8 +31,9 @@ pub struct Written<T> {
     pub undo: Option<Undo>,
 }
 
-/// A write that reverses another. Perform it with [`Client::undo`].
-#[derive(Debug, Clone, Serialize)]
+/// A write that reverses another. Perform it with [`Client::undo`]. It
+/// serializes to JSON and back, so it can be saved and performed later.
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "action", rename_all = "snake_case")]
 #[non_exhaustive]
 pub enum Undo {

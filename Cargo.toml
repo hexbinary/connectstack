@@ -1,7 +1,7 @@
-# The library is the root package. The command-line tool joins as a workspace
-# member once its ADR is accepted, as in spinstack. Lints are shared below.
+# The library is the root package; the command-line tool is `cli/`
+# (ADR-0004 §1). Lints are shared below.
 [workspace]
-members = ["."]
+members = [".", "cli"]
 resolver = "3"
 
 [workspace.package]
