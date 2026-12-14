@@ -68,6 +68,25 @@ async fn login(paths: &Paths, out: &Output, args: Login) -> Result<(), CliError>
             .map_err(|err| CliError::local("saving the identity", &err))?;
     }
     let previous = Config::load(paths)?;
+    // Everything missing is named at once, as flags of this command.
+    let mut missing = Vec::new();
+    if args.identity.is_none() && !paths.identity_file().exists() {
+        missing.push("--identity FILE (the app identity: docs/app-identity.md)");
+    }
+    if args.username.is_none() && previous.is_none() {
+        missing.push("--username EMAIL (your Garmin sign-in email)");
+    }
+    if !missing.is_empty() {
+        let flag = if missing[0].starts_with("--identity") {
+            "--identity"
+        } else {
+            "--username"
+        };
+        return Err(CliError::invalid_input(
+            flag,
+            format!("needed the first time: {}", missing.join(", ")),
+        ));
+    }
     let username = args
         .username
         .or_else(|| previous.as_ref().map(|c| c.username.clone()))

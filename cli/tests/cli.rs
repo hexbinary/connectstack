@@ -23,6 +23,23 @@ async fn before_login_every_command_says_a_human_must_log_in() {
 }
 
 #[tokio::test]
+async fn a_first_login_names_every_missing_flag_at_once() {
+    let server = MockServer::start().await;
+    let home = Home::new(&server);
+    let run = home.run_with(&["auth", "login", "--password-stdin"], PASSWORD);
+    assert_eq!(run.code, 2, "{}", run.stderr);
+    let err = run.error();
+    assert_eq!(err["flag"], "--identity");
+    let message = err["message"].as_str().unwrap();
+    assert!(
+        message.contains("--identity") && message.contains("--username"),
+        "{message}"
+    );
+    // Nothing was sent and nothing saved.
+    assert!(!home.dir.path().join("config.json").exists());
+}
+
+#[tokio::test]
 async fn login_status_and_logout_never_print_a_secret() {
     let server = MockServer::start().await;
     let home = Home::new(&server);
