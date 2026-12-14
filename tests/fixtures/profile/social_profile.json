@@ -1,0 +1,13 @@
+{
+  "id": 1000001,
+  "profileId": 2000002,
+  "garminGUID": "00000000-0000-4000-8000-000000000000",
+  "displayName": "synthetic-display-name",
+  "fullName": "Synthetic Person",
+  "userName": "synthetic@example.test",
+  "location": "Nowhere",
+  "favoriteActivityTypes": ["running", "strength_training"],
+  "userLevel": 3,
+  "userPro": false,
+  "showVO2Max": false
+}

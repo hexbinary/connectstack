@@ -111,6 +111,16 @@ pub enum Error {
     #[error("not found")]
     NotFound,
 
+    /// Garmin reported success for a write, but reading back shows it was
+    /// not applied as sent (ADR-0002 §6).
+    #[error("write not reflected: expected {expected}, found {found}")]
+    NotReflected {
+        /// What the write should have produced, summarised.
+        expected: String,
+        /// What reading back found, summarised.
+        found: String,
+    },
+
     /// A response did not have the shape connectstack relies on.
     #[error("unexpected response shape at `{path}`")]
     Decode {

@@ -1,21 +1,37 @@
-//! Sending API requests: pacing, the bearer token, one retry after a 401
-//! and one after a 429 (ADR-0001 §4, §8). Adapted from spinstack's
-//! `client/request.rs`.
+//! Sending API requests: pacing, the bearer token, one retry after a 401,
+//! and for reads one after a 429 (ADR-0001 §4, §8; ADR-0002 §6). Adapted
+//! from spinstack's `client/request.rs`.
 
-use reqwest::{RequestBuilder, StatusCode};
+use reqwest::{Method, RequestBuilder, StatusCode};
 use secrecy::ExposeSecret as _;
+use serde::Serialize;
+use serde::de::DeserializeOwned;
 use url::Url;
 
 use super::Client;
 use crate::Error;
+use crate::decode::{self, Extra};
 use crate::http::retry_after;
 
+/// Whether a request may be repeated after a 429.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Kind {
+    /// A read: repeating it changes nothing.
+    Read,
+    /// A write: one that may have landed is read back, never repeated
+    /// (ADR-0002 §6). A 401 is still retried once: Garmin refused it
+    /// before acting on it.
+    Write,
+}
+
 impl Client {
-    /// GETs a path on the API host and returns the JSON as it came.
+    /// GETs a path on the API host and returns the JSON as it came, or
+    /// `null` for an empty answer.
     ///
-    /// For data connectstack has no method for yet. `path` starts with
-    /// `/`, e.g. `/userprofile-service/socialProfile`; it cannot leave the
-    /// API host.
+    /// For data connectstack has no method for. **Own data only:** the
+    /// library cannot tell whose data a path reads, so do not use this to
+    /// read anyone else's. `path` starts with `/`, e.g.
+    /// `/userprofile-service/socialProfile`; it cannot leave the API host.
     ///
     /// # Errors
     ///
@@ -35,12 +51,13 @@ impl Client {
         if !query.is_empty() {
             url.query_pairs_mut().extend_pairs(query);
         }
-        let body = self.send(|http| http.get(url.clone())).await?;
-        if body.is_empty() {
-            // Garmin answers 204 where a day has no data.
+        let body = self
+            .send(Method::GET, &url, None::<&()>, Kind::Read)
+            .await?;
+        if decode::is_nothing(&body) {
             return Ok(serde_json::Value::Null);
         }
-        crate::decode::json(&body)
+        decode::json(&body)
     }
 
     /// `path` on the API host. Refuses anything that would leave it.
@@ -67,12 +84,83 @@ impl Client {
         Ok(url)
     }
 
-    /// Sends the request `build` makes, with the token, pacing and retries.
-    /// `build` runs again for each attempt.
-    pub(crate) async fn send(
+    /// The API URL made of `segments`, each percent-encoded, so a value
+    /// (a display name, a date) can never add a path segment of its own.
+    pub(crate) fn api_path(&self, segments: &[&str], query: &[(&str, &str)]) -> Url {
+        let mut url = self.inner.api_base.clone();
+        url.set_query(None);
+        url.set_fragment(None);
+        if let Ok(mut path) = url.path_segments_mut() {
+            path.clear().extend(segments);
+        }
+        if !query.is_empty() {
+            url.query_pairs_mut().extend_pairs(query);
+        }
+        url
+    }
+
+    /// GETs `url` as `T`; `None` when Garmin answers with nothing (a 204,
+    /// an empty body or `null`).
+    pub(crate) async fn get_typed<T: DeserializeOwned + Extra>(
         &self,
-        build: impl Fn(&reqwest::Client) -> RequestBuilder,
+        url: &Url,
+    ) -> Result<Option<T>, Error> {
+        let body = self.send(Method::GET, url, None::<&()>, Kind::Read).await?;
+        if decode::is_nothing(&body) {
+            return Ok(None);
+        }
+        decode::typed(&body).map(Some)
+    }
+
+    /// GETs `url` as a list of `T`; an empty list when Garmin answers with
+    /// nothing.
+    #[expect(dead_code, reason = "used by the domain modules, ADR-0002 §10 step 3")]
+    pub(crate) async fn get_list<T: DeserializeOwned + Extra>(
+        &self,
+        url: &Url,
+    ) -> Result<Vec<T>, Error> {
+        let body = self.send(Method::GET, url, None::<&()>, Kind::Read).await?;
+        if decode::is_nothing(&body) {
+            return Ok(Vec::new());
+        }
+        let items: Vec<T> = decode::json(&body)?;
+        items.iter().for_each(decode::log_unmodelled);
+        Ok(items)
+    }
+
+    /// GETs `url` and returns the body's bytes, e.g. a file download.
+    pub(crate) async fn get_bytes(&self, url: &Url) -> Result<Vec<u8>, Error> {
+        self.send(Method::GET, url, None::<&()>, Kind::Read).await
+    }
+
+    /// Sends a write with an optional JSON body, never retried after a
+    /// 429. Returns the body of the answer.
+    #[expect(dead_code, reason = "used by the domain modules, ADR-0002 §10 step 3")]
+    pub(crate) async fn write<B: Serialize + ?Sized>(
+        &self,
+        method: Method,
+        url: &Url,
+        body: Option<&B>,
     ) -> Result<Vec<u8>, Error> {
+        self.send(method, url, body, Kind::Write).await
+    }
+
+    /// Sends one request with the token, pacing and retries, and returns
+    /// the body of a successful answer.
+    async fn send<B: Serialize + ?Sized>(
+        &self,
+        method: Method,
+        url: &Url,
+        body: Option<&B>,
+        kind: Kind,
+    ) -> Result<Vec<u8>, Error> {
+        let build = |http: &reqwest::Client| -> RequestBuilder {
+            let request = http.request(method.clone(), url.clone());
+            match body {
+                Some(body) => request.json(body),
+                None => request,
+            }
+        };
         let mut renewed = false;
         let mut retried_rate_limit = false;
         loop {
@@ -102,7 +190,8 @@ impl Client {
                 StatusCode::TOO_MANY_REQUESTS => {
                     let retry_after = retry_after(response.headers());
                     let wait = retry_after.unwrap_or(self.inner.retry_wait);
-                    if retried_rate_limit || wait > self.inner.max_retry_wait {
+                    if kind == Kind::Write || retried_rate_limit || wait > self.inner.max_retry_wait
+                    {
                         return Err(Error::RateLimited { retry_after });
                     }
                     retried_rate_limit = true;

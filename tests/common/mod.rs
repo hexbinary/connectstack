@@ -120,3 +120,18 @@ pub fn tag_of(token: &str) -> String {
         .map(|(_, tag)| tag.to_owned())
         .unwrap_or_default()
 }
+
+/// A fixture file's JSON, from `tests/fixtures/`.
+pub fn fixture(path: &str) -> serde_json::Value {
+    let full = format!("{}/tests/fixtures/{path}", env!("CARGO_MANIFEST_DIR"));
+    serde_json::from_str(&std::fs::read_to_string(&full).unwrap()).unwrap()
+}
+
+/// A client already holding fresh tokens, so no login or refresh happens.
+pub fn logged_in(server: &MockServer) -> Client {
+    let mut state = connectstack::SessionState::default();
+    state.tokens = Some(tokens("api", 20 * 3600));
+    builder(server, connectstack::store::MemoryStore::with_state(state))
+        .build()
+        .unwrap()
+}

@@ -26,14 +26,14 @@
 
 mod login;
 mod password;
-mod request;
+pub(crate) mod request;
 mod tokens;
 
 use std::fmt;
 use std::sync::Arc;
 use std::time::Duration;
 
-use tokio::sync::Mutex;
+use tokio::sync::{Mutex, OnceCell};
 use url::Url;
 
 pub use login::{AuthStatus, LoginStatus};
@@ -88,6 +88,8 @@ pub(crate) struct Inner {
     max_retry_wait: Duration,
     refresh_margin: Duration,
     guard: LoginGuard,
+    /// The account's display name, read from its social profile once.
+    pub(crate) display_name: OnceCell<String>,
 }
 
 impl Client {
@@ -107,6 +109,11 @@ impl Client {
             refresh_margin: DEFAULT_REFRESH_MARGIN,
             guard: LoginGuard::default(),
         }
+    }
+
+    /// The shared state, for the domain modules' `impl Client` blocks.
+    pub(crate) fn inner(&self) -> &Inner {
+        &self.inner
     }
 
     /// How many API requests this client (and its clones) has sent, retries
@@ -258,6 +265,7 @@ impl ClientBuilder {
                 max_retry_wait: self.max_retry_wait,
                 refresh_margin: self.refresh_margin,
                 guard: self.guard,
+                display_name: OnceCell::new(),
             }),
         })
     }
