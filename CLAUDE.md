@@ -16,12 +16,17 @@ says otherwise. Read `README.md`, then `docs/adr/`.
   account, a HAR file, a real user id, name, timestamp or location.
 - **Tests never reach Garmin.** Live checks are opt-in examples, never in CI;
   they print shapes and counts, never values, and undo every write.
-- **Who runs live checks** (owner's decision, 2026-12-14): Claude may run
-  read-only examples and write examples that undo themselves, using the
-  saved session (`~/.config/connectstack/`) with **no password source**, so
-  they can never log in. A password login is run only by the owner, with
-  their go-ahead each time. If a live check would need a login, stop and
-  ask.
+- **Who runs live checks** (owner's decisions, 2026-12-14): Claude may run
+  read-only checks and write checks that undo themselves, with the library
+  examples (saved session in `~/.config/connectstack/`, no password source)
+  or the `connectstack` CLI. A password login typed by a human is the
+  owner's alone.
+- **Checks that could log in need permission.** The CLI has the remembered
+  password, so a check could trigger its one guarded unattended login when
+  the tokens die. Run such checks only with the owner's permission; a
+  permission given in a session lasts for the rest of that session,
+  otherwise ask first. Without it, run CLI checks only while `auth status`
+  shows tokens well before expiry or unattended logins blocked.
 - **Prior art is credited.** The Python `garminconnect` library (MIT) is the
   reference for login and endpoints; where it informs code, say so in the
   commit or doc. No Garmin app identifier (client ids, user agents, app
