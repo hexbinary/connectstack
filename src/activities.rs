@@ -582,8 +582,21 @@ impl Client {
         self.get_typed(&url).await?.ok_or(Error::NotFound)
     }
 
+    /// The FIT file the device recorded for the activity, unzipped from
+    /// [`Client::original_zip`] (feature `fit-unzip`).
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Archive`] if the download is not a zip of one file, or its
+    /// checksum fails; otherwise as [`Client::original_zip`].
+    #[cfg(feature = "fit-unzip")]
+    pub async fn original_file(&self, id: ActivityId) -> Result<Vec<u8>, Error> {
+        crate::archive::single_file(&self.original_zip(id).await?)
+    }
+
     /// The activity's original upload as Garmin serves it: a zip archive
-    /// holding the FIT file the device recorded.
+    /// holding the FIT file the device recorded. With the `fit-unzip`
+    /// feature, [`Client::original_file`] returns the FIT file itself.
     ///
     /// # Errors
     ///

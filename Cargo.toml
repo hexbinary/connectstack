@@ -37,12 +37,15 @@ tokio = { version = "1.54.2", default-features = false, features = ["sync", "rt"
 tracing = { version = "0.1.44", default-features = false, features = ["std"] }
 url = { version = "2.5.9", features = ["serde"] }
 zeroize = "1.9.2"
+miniz_oxide = { version = "0.9.1", default-features = false, features = ["with-alloc"], optional = true }
 aws-lc-rs = { version = "1.20.0", default-features = false, features = ["aws-lc-sys"], optional = true }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 security-framework = { version = "3.7.0", default-features = false, optional = true }
 
 [features]
+# The FIT file from an activity's original-file zip (ADR-0002 §8).
+fit-unzip = ["dep:miniz_oxide"]
 # Encrypted session file for machines without an OS credential store
 # (spinstack ADR-0002 §4).
 encrypted-file = ["dep:aws-lc-rs"]

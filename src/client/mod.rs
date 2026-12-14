@@ -74,6 +74,7 @@ pub(crate) struct Inner {
     auth: Authenticator,
     http: reqwest::Client,
     api_base: Url,
+    web_base: Url,
     store: Box<dyn TokenStore>,
     password: Option<PasswordSource>,
     /// The tokens in use. Held across a refresh or login, so concurrent
@@ -192,6 +193,15 @@ impl ClientBuilder {
         self
     }
 
+    /// The web app's host, for public files such as the exercise catalog.
+    /// Default `https://connect.garmin.com`. For tests against a mock
+    /// server.
+    #[must_use]
+    pub fn web_base(mut self, url: Url) -> Self {
+        self.hosts.web = url;
+        self
+    }
+
     /// The least time between two API requests. Default 500 ms.
     #[must_use]
     pub fn pace(mut self, pace: Duration) -> Self {
@@ -247,12 +257,14 @@ impl ClientBuilder {
             .timeout(API_TIMEOUT)
             .build()?;
         let api_base = self.hosts.api.clone();
+        let web_base = self.hosts.web.clone();
         let auth = Authenticator::new(self.identity, self.hosts)?;
         Ok(Client {
             inner: Arc::new(Inner {
                 auth,
                 http,
                 api_base,
+                web_base,
                 store: self
                     .store
                     .unwrap_or_else(|| Box::new(MemoryStore::default())),

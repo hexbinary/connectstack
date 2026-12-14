@@ -1,0 +1,15 @@
+{
+  "categories": {
+    "BENCH_PRESS": {
+      "exercises": {
+        "BARBELL_BENCH_PRESS": {"primaryMuscles": ["CHEST"], "secondaryMuscles": ["TRICEPS", "SHOULDERS"]},
+        "DUMBBELL_BENCH_PRESS": {"primaryMuscles": ["CHEST"], "secondaryMuscles": []}
+      }
+    },
+    "SQUAT": {
+      "exercises": {
+        "GOBLET_SQUAT": {"primaryMuscles": ["QUADS", "GLUTES"], "secondaryMuscles": []}
+      }
+    }
+  }
+}

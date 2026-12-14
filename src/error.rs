@@ -124,6 +124,14 @@ pub enum Error {
         undo: Option<Box<crate::write::Undo>>,
     },
 
+    /// A downloaded archive is not the single-file zip connectstack
+    /// expects (ADR-0002 §8).
+    #[error("unexpected archive: {reason}")]
+    Archive {
+        /// What is wrong with it.
+        reason: &'static str,
+    },
+
     /// A response did not have the shape connectstack relies on.
     #[error("unexpected response shape at `{path}`")]
     Decode {

@@ -11,6 +11,8 @@
 //! account blocked.
 
 pub mod activities;
+#[cfg(feature = "fit-unzip")]
+mod archive;
 mod auth;
 pub mod client;
 mod cookies;
@@ -18,6 +20,7 @@ mod date;
 mod decode;
 pub mod devices;
 mod error;
+pub mod exercises;
 pub mod guard;
 mod hosts;
 mod http;

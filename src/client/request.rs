@@ -127,6 +127,42 @@ impl Client {
         self.send(Method::GET, url, None::<&()>, Kind::Read).await
     }
 
+    /// GETs a public file from the web app's host: no token, paced, one
+    /// retry after a 429.
+    pub(crate) async fn get_public(&self, segments: &[&str]) -> Result<Vec<u8>, Error> {
+        let mut url = self.inner.web_base.clone();
+        url.set_query(None);
+        if let Ok(mut path) = url.path_segments_mut() {
+            path.clear().extend(segments);
+        }
+        let mut retried = false;
+        loop {
+            self.pace().await;
+            let response = self.inner.http.get(url.clone()).send().await?;
+            let status = response.status();
+            if status.is_success() {
+                return Ok(response.bytes().await?.to_vec());
+            }
+            if status == StatusCode::TOO_MANY_REQUESTS && !retried {
+                retried = true;
+                let wait = retry_after(response.headers()).unwrap_or(self.inner.retry_wait);
+                if wait <= self.inner.max_retry_wait {
+                    tokio::time::sleep(wait).await;
+                    continue;
+                }
+            }
+            return Err(match status {
+                StatusCode::NOT_FOUND => Error::NotFound,
+                StatusCode::TOO_MANY_REQUESTS => Error::RateLimited {
+                    retry_after: retry_after(response.headers()),
+                },
+                _ => Error::Upstream {
+                    status: status.as_u16(),
+                },
+            });
+        }
+    }
+
     /// Sends a write with an optional JSON body, never retried after a
     /// 429. Returns the body of the answer.
     pub(crate) async fn write<B: Serialize + ?Sized>(

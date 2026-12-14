@@ -8,10 +8,12 @@ downloads, exercise sets and workouts. Own data only.
 public API for an individual's data; this talks to the same private endpoints
 as the Garmin Connect apps, and can break whenever they change.
 
-Status: the login and session core is built, tested against a mock server,
-and verified once against Garmin (login, refresh and an API read, with
-plain rustls; see [docs/login.md](docs/login.md)). Endpoints and the
-command-line tool come next. Decisions are recorded in
+Status: the library is complete and checked live against a real account:
+login and refresh, every read (profile, devices, daily wellness, training
+metrics, activities with their samples, splits, exercise sets and original
+FIT file, workouts), every write (each verified by reading back, each
+undoable), and Garmin's exercise catalog. The command-line tool comes
+next. Decisions are recorded in
 [`docs/adr/`](docs/adr/).
 
 ## Logging in

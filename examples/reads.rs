@@ -341,6 +341,18 @@ async fn run() -> Result<u32, Box<dyn std::error::Error>> {
             client.original_zip(id),
             |z| format!("{} bytes, zip {}", z.len(), z.starts_with(b"PK\x03\x04"))
         );
+        // A FIT file says `.FIT` at bytes 8..12 of its header.
+        #[cfg(feature = "fit-unzip")]
+        check!(
+            failures,
+            "original_file",
+            client.original_file(id),
+            |f| format!(
+                "{} bytes, FIT header {}",
+                f.len(),
+                f.get(8..12) == Some(b".FIT")
+            )
+        );
     }
     match strength {
         Some(id) => check!(failures, "exercise_sets", client.exercise_sets(id), |e| {
@@ -384,6 +396,17 @@ async fn run() -> Result<u32, Box<dyn std::error::Error>> {
             w.steps().count(),
         ));
     }
+    check!(failures, "exercises", client.exercises(), |c| format!(
+        "{} exercises, {} categories, {} named, {} categories named, search 'bench press' {}",
+        c.all().len(),
+        c.categories().len(),
+        c.all().iter().filter(|e| e.display_name.is_some()).count(),
+        c.all()
+            .iter()
+            .filter(|e| e.category_display_name.is_some())
+            .count(),
+        c.search("bench press").len(),
+    ));
     println!("\n{} API requests", client.requests_made());
     Ok(failures)
 }

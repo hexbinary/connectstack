@@ -30,6 +30,7 @@ reason here saying why spinstack's choice does not fit.
 | `url` | Building and checking URLs. Already in the tree via reqwest. | `serde`, to read `service_url` from the identity file: it needs only `serde`, already here, so it adds no crate. spinstack does not enable it. |
 | `tracing` | Logs renewals, retries and inconclusive token checks at `debug`; never a value. Already in the tree via reqwest. | `std` |
 | `security-framework` (optional, `keychain-macos`, macOS only) | The macOS Keychain for `KeychainStore` and `KeychainPassword`. Already built for reqwest's certificate checks. | none |
+| `miniz_oxide` (optional, `fit-unzip`) | The deflate step of reading the FIT file out of Garmin's original-file zip (ADR-0002 §8); the zip itself is read by `src/archive.rs` (one entry, CRC checked, size capped). Pure Rust. Measured: +2 crates (`miniz_oxide`, `adler2`); the `zip` crate would bring a dozen. spinstack has no counterpart. | `with-alloc` |
 | `aws-lc-rs` (optional, `encrypted-file`) | AES-256-GCM for `EncryptedFileStore`, and its random key and nonces. Already built by rustls. | `aws-lc-sys` |
 
 **Not taken from spinstack:** `sha2` and `getrandom` (spinstack's PKCE has
@@ -39,8 +40,8 @@ no counterpart here; the encrypted store takes randomness from
 **Dev-only:** `tokio` (`macros`, `rt-multi-thread`), `tempfile`,
 `wiremock` (the mock Garmin in `tests/`).
 
-The tree with every feature: 97 crates (December 2026), against
-spinstack's 107.
+The tree with every feature: 99 crates (December 2026), against
+spinstack's 107; without `fit-unzip`, 97.
 
 ## Tests
 
