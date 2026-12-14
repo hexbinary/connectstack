@@ -1094,6 +1094,6 @@
     "units": "in the field name: _s seconds, _m metres, _kg kilograms, _ms milliseconds, _hr beats per minute"
   },
   "output_version": 1,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "writes": "commands with \"writes\": true change your Garmin account. Their output is {\"write\": {\"performed\", \"action\", \"changed\", \"before\", \"after\", \"verified\", \"undo\"}}; no read prints a \"write\" key. Each is read back to confirm; `undo` is the write that reverses it, run with `connectstack undo --from FILE`. --dry-run shows the change without making it (performed: false). Whole-state replacements need --yes. --read-only refuses every write (exit 7). Every write is recorded in a local audit log."
 }

@@ -25,7 +25,7 @@ doc = false
 [dependencies]
 # `path` here, `version` on crates.io: exactly the workspace version
 # (ADR-0005 §4), bumped with it at every release.
-connectstack = { version = "=0.0.0", path = "..", features = ["encrypted-file", "keychain-macos", "fit-unzip"] }
+connectstack = { version = "=0.1.0", path = "..", features = ["encrypted-file", "keychain-macos", "fit-unzip"] }
 # As spinstack's CLI (ADR-0004 §1): help, subcommands and `schema` from one
 # definition; no colour, no terminal-width wrapping.
 clap = { version = "4.6.10", default-features = false, features = ["std", "derive", "help", "usage", "error-context", "suggestions", "env"] }

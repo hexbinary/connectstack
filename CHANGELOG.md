@@ -6,6 +6,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-14
+
 The first release. Every method and command below was run against a real
 account in December 2026.
 
