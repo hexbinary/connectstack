@@ -39,5 +39,5 @@ says otherwise. Read `README.md`, then `docs/adr/`.
 - `make check` must pass before a commit: fmt, clippy (`-D warnings`), nextest
   and doctests, `cargo doc`, `cargo deny`. Nothing merges red.
 - Commit by hand with clear messages; no autocommit.
-- Over ssh the login Keychain answers -25308; GUI-session work goes through
-  `~/personal/fitcoach-v2/scripts/gui-run.sh`.
+- Over ssh the login Keychain answers -25308; run Keychain work in the
+  desktop login session (the owner has a script that does this).
