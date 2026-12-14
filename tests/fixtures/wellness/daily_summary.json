@@ -1,0 +1,23 @@
+{
+  "calendarDate": "2026-01-15",
+  "totalSteps": 8421,
+  "totalDistanceMeters": 6310,
+  "restingHeartRate": 52,
+  "minHeartRate": 47,
+  "maxHeartRate": 151,
+  "averageStressLevel": 31,
+  "bodyBatteryLowestValue": 12,
+  "bodyBatteryHighestValue": 88,
+  "totalKilocalories": 2410.0,
+  "activeKilocalories": 512.5,
+  "moderateIntensityMinutes": 20,
+  "vigorousIntensityMinutes": 15,
+  "sleepingSeconds": 27000,
+  "floorsAscended": 3.0,
+  "privacyProtected": false,
+  "rule": {
+    "typeId": 3,
+    "typeKey": "subscribers"
+  },
+  "wellnessStartTimeLocal": "2026-01-15T00:00:00.0"
+}

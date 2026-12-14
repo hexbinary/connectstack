@@ -16,27 +16,33 @@ pub mod client;
 mod cookies;
 mod date;
 mod decode;
+pub mod devices;
 mod error;
 pub mod guard;
 mod hosts;
 mod http;
 mod identity;
 pub mod ids;
+pub mod object;
 pub mod profile;
+mod series;
 mod session;
 pub mod store;
 mod token;
-mod unmodelled;
+pub mod training;
+pub mod wellness;
+pub mod workouts;
 
 pub use client::{AuthStatus, Client, ClientBuilder, LoginStatus, PasswordSource};
 pub use date::{Date, DateRange};
 pub use error::{Error, StoreError};
 pub use guard::{AttemptOutcome, CooldownReason, LoginAttempt, LoginGuard};
 pub use identity::AppIdentity;
+pub use object::{Fields, Object};
 pub use profile::{SocialProfile, UserSettings};
+pub use series::Sample;
 pub use session::{MfaContinuation, SessionState};
 pub use token::TokenSet;
-pub use unmodelled::Unmodelled;
 
 // Types from other crates that appear in connectstack's API, re-exported so
 // a caller does not have to depend on those crates (and match their

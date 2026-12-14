@@ -1,0 +1,21 @@
+[
+  {
+    "generic": {
+      "calendarDate": "2026-01-15",
+      "vo2MaxPreciseValue": 51.3,
+      "vo2MaxValue": 51.0,
+      "fitnessAge": null
+    },
+    "cycling": null,
+    "heatAltitudeAcclimation": null
+  },
+  {
+    "generic": {
+      "calendarDate": "2026-01-14",
+      "vo2MaxValue": 51
+    },
+    "cycling": {
+      "vo2MaxPreciseValue": 48.2
+    }
+  }
+]

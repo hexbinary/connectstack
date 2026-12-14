@@ -1,0 +1,27 @@
+[
+  {
+    "deviceId": 3000000001,
+    "displayName": "Synthetic Watch",
+    "productDisplayName": "Synthetic Model 1",
+    "deviceStatus": "active",
+    "currentFirmwareVersion": "1.23",
+    "primary": true,
+    "registeredDate": 1768464000000,
+    "capabilities": [
+      {
+        "capabilityId": "SYNTHETIC",
+        "capable": true
+      }
+    ],
+    "workoutCapable": true,
+    "serialNumber": "SYNTH0001"
+  },
+  {
+    "deviceId": "3000000002",
+    "displayName": "Synthetic Scale",
+    "productDisplayName": "Synthetic Scale 2",
+    "deviceStatus": "active",
+    "primary": false,
+    "weightScale": true
+  }
+]

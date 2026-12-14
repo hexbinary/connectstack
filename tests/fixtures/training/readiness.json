@@ -1,0 +1,16 @@
+[
+  {
+    "calendarDate": "2026-01-15",
+    "timestamp": "2026-01-15T08:00:00.0",
+    "score": 72,
+    "level": "HIGH",
+    "recoveryTime": 120,
+    "feedbackShort": "SYNTHETIC"
+  },
+  {
+    "calendarDate": "2026-01-15",
+    "timestamp": "2026-01-15T14:00:00.0",
+    "score": 55,
+    "level": "MODERATE"
+  }
+]

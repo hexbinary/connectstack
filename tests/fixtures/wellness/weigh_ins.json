@@ -1,0 +1,65 @@
+{
+  "dailyWeightSummaries": [
+    {
+      "summaryDate": "2026-01-14",
+      "allWeightMetrics": [
+        {
+          "calendarDate": "2026-01-14",
+          "date": 1768464000000,
+          "timestampGMT": 1768464000000,
+          "weight": 72500.0,
+          "bmi": 22.4,
+          "bodyFat": 15.5,
+          "boneMass": 3100,
+          "sourceType": "INDEX_SCALE",
+          "samplePk": 5000000001,
+          "metabolicAge": null
+        }
+      ],
+      "latestWeight": {
+        "calendarDate": "2026-01-14",
+        "date": 1768464000000,
+        "timestampGMT": 1768464000000,
+        "weight": 72500.0,
+        "bmi": 22.4,
+        "bodyFat": 15.5,
+        "boneMass": 3100,
+        "sourceType": "INDEX_SCALE",
+        "samplePk": 5000000001,
+        "metabolicAge": null
+      }
+    },
+    {
+      "summaryDate": "2026-01-15",
+      "allWeightMetrics": [
+        {
+          "calendarDate": "2026-01-15",
+          "date": 1768464000000,
+          "timestampGMT": 1768464000000,
+          "weight": 72500.0,
+          "bmi": 22.4,
+          "bodyFat": 15.5,
+          "boneMass": 3100,
+          "sourceType": "INDEX_SCALE",
+          "samplePk": 5000000002,
+          "metabolicAge": null
+        },
+        {
+          "calendarDate": "2026-01-15",
+          "date": 1768464000000,
+          "timestampGMT": 1768464000000,
+          "weight": 72500.0,
+          "bmi": 22.4,
+          "bodyFat": 15.5,
+          "boneMass": 3100,
+          "sourceType": "INDEX_SCALE",
+          "samplePk": 5000000003,
+          "metabolicAge": null
+        }
+      ],
+      "numOfWeightEntries": 2
+    }
+  ],
+  "previousDateWeight": null,
+  "nextDateWeight": null
+}

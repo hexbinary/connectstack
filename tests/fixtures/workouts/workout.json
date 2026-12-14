@@ -1,0 +1,47 @@
+{
+  "workoutId": 8000000001,
+  "workoutName": "Synthetic Intervals",
+  "description": "Synthetic description",
+  "sportType": {
+    "sportTypeKey": "running",
+    "sportTypeId": 1
+  },
+  "workoutSegments": [
+    {
+      "segmentOrder": 1,
+      "sportType": {
+        "sportTypeKey": "running"
+      },
+      "workoutSteps": [
+        {
+          "stepOrder": 1,
+          "type": "ExecutableStepDTO",
+          "stepType": {
+            "stepTypeKey": "warmup"
+          }
+        },
+        {
+          "stepOrder": 2,
+          "type": "RepeatGroupDTO",
+          "numberOfIterations": 4,
+          "workoutSteps": [
+            {
+              "stepOrder": 3,
+              "type": "ExecutableStepDTO"
+            }
+          ]
+        },
+        {
+          "stepOrder": 4,
+          "type": "ExecutableStepDTO",
+          "stepType": {
+            "stepTypeKey": "cooldown"
+          }
+        }
+      ]
+    }
+  ],
+  "author": {
+    "displayName": "synthetic-display-name"
+  }
+}

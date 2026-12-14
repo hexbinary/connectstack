@@ -1,0 +1,49 @@
+{
+  "activityId": 6000000002,
+  "metricDescriptors": [
+    {
+      "metricsIndex": 1,
+      "key": "directHeartRate",
+      "unit": {
+        "key": "bpm",
+        "id": 100,
+        "factor": 1.0
+      }
+    },
+    {
+      "metricsIndex": 0,
+      "key": "directTimestamp",
+      "unit": {
+        "key": "gmt",
+        "id": 120,
+        "factor": 0.0
+      }
+    }
+  ],
+  "activityDetailMetrics": [
+    {
+      "metrics": [
+        1768464000000,
+        120.0
+      ]
+    },
+    {
+      "metrics": [
+        1768464001000,
+        null
+      ]
+    },
+    {
+      "metrics": [
+        1768464002000,
+        125.0
+      ]
+    }
+  ],
+  "measurementCount": 2,
+  "metricsCount": 3,
+  "detailsAvailable": true,
+  "geoPolylineDTO": {
+    "polyline": []
+  }
+}

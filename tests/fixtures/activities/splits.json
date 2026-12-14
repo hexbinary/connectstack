@@ -1,0 +1,16 @@
+{
+  "activityId": 6000000002,
+  "lapDTOs": [
+    {
+      "lapIndex": 1,
+      "distance": 1000.0,
+      "duration": 360.0
+    },
+    {
+      "lapIndex": 2,
+      "distance": 1000.0,
+      "duration": 355.0
+    }
+  ],
+  "eventDTOs": []
+}

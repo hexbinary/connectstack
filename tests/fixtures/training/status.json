@@ -1,0 +1,20 @@
+{
+  "mostRecentTrainingStatus": {
+    "latestTrainingStatusData": {
+      "3000000002": {
+        "primaryTrainingDevice": false,
+        "trainingStatusFeedbackPhrase": "MAINTAINING_1"
+      },
+      "3000000001": {
+        "primaryTrainingDevice": true,
+        "trainingStatusFeedbackPhrase": "PRODUCTIVE_1",
+        "calendarDate": "2026-01-15"
+      }
+    },
+    "showSelector": true
+  },
+  "mostRecentVO2Max": {
+    "generic": null
+  },
+  "heatAltitudeAcclimationDTO": null
+}

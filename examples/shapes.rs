@@ -360,7 +360,7 @@ fn shape(value: &Value) -> Shape {
             item: Box::new(items.iter().map(shape).fold(Shape::Nothing, merge)),
         },
         Value::Object(fields) => {
-            if fields.len() >= 2 && fields.keys().all(|k| key_is_data(k)) {
+            if !fields.is_empty() && fields.keys().all(|k| key_is_data(k)) {
                 return Shape::Map {
                     keys: string_kind(fields.keys().next().map_or("", String::as_str)),
                     len: fields.len(),

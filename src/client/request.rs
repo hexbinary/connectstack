@@ -10,7 +10,7 @@ use url::Url;
 
 use super::Client;
 use crate::Error;
-use crate::decode::{self, Extra};
+use crate::decode;
 use crate::http::retry_after;
 
 /// Whether a request may be repeated after a 429.
@@ -101,7 +101,7 @@ impl Client {
 
     /// GETs `url` as `T`; `None` when Garmin answers with nothing (a 204,
     /// an empty body or `null`).
-    pub(crate) async fn get_typed<T: DeserializeOwned + Extra>(
+    pub(crate) async fn get_typed<T: DeserializeOwned>(
         &self,
         url: &Url,
     ) -> Result<Option<T>, Error> {
@@ -109,23 +109,17 @@ impl Client {
         if decode::is_nothing(&body) {
             return Ok(None);
         }
-        decode::typed(&body).map(Some)
+        decode::json(&body).map(Some)
     }
 
     /// GETs `url` as a list of `T`; an empty list when Garmin answers with
     /// nothing.
-    #[expect(dead_code, reason = "used by the domain modules, ADR-0002 §10 step 3")]
-    pub(crate) async fn get_list<T: DeserializeOwned + Extra>(
-        &self,
-        url: &Url,
-    ) -> Result<Vec<T>, Error> {
+    pub(crate) async fn get_list<T: DeserializeOwned>(&self, url: &Url) -> Result<Vec<T>, Error> {
         let body = self.send(Method::GET, url, None::<&()>, Kind::Read).await?;
         if decode::is_nothing(&body) {
             return Ok(Vec::new());
         }
-        let items: Vec<T> = decode::json(&body)?;
-        items.iter().for_each(decode::log_unmodelled);
-        Ok(items)
+        decode::json(&body)
     }
 
     /// GETs `url` and returns the body's bytes, e.g. a file download.

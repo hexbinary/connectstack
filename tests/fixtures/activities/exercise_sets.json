@@ -1,0 +1,42 @@
+{
+  "activityId": 6000000001,
+  "exerciseSets": [
+    {
+      "setType": "ACTIVE",
+      "exercises": [
+        {
+          "category": "BENCH_PRESS",
+          "name": "BARBELL_BENCH_PRESS",
+          "probability": 100.0
+        }
+      ],
+      "repetitionCount": 8,
+      "weight": 60000.0,
+      "duration": 40.0,
+      "startTime": "2026-01-15T08:00:00.0",
+      "wktStepIndex": null
+    },
+    {
+      "setType": "REST",
+      "exercises": [],
+      "repetitionCount": null,
+      "weight": null,
+      "duration": 90.0,
+      "startTime": "2026-01-15T08:00:40.0"
+    },
+    {
+      "setType": "ACTIVE",
+      "exercises": [
+        {
+          "category": "SQUAT",
+          "name": null,
+          "probability": 80.0
+        }
+      ],
+      "repetitionCount": 10,
+      "weight": 0.0,
+      "duration": 45.0,
+      "startTime": "2026-01-15T08:02:10.0"
+    }
+  ]
+}

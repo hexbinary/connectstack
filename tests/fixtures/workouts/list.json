@@ -1,0 +1,21 @@
+[
+  {
+    "workoutId": 8000000001,
+    "workoutName": "Synthetic Intervals",
+    "sportType": {
+      "sportTypeKey": "running",
+      "sportTypeId": 1
+    },
+    "updateDate": "2026-01-15T08:00:00.0",
+    "estimatedDurationInSecs": 2700,
+    "ownerId": 7000000001
+  },
+  {
+    "workoutId": 8000000002,
+    "workoutName": "Synthetic Strength",
+    "sportType": {
+      "sportTypeKey": "strength_training",
+      "sportTypeId": 5
+    }
+  }
+]

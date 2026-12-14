@@ -1,0 +1,33 @@
+{
+  "calendarDate": "2026-01-15",
+  "avgStressLevel": 31,
+  "maxStressLevel": 90,
+  "stressValuesArray": [
+    [
+      1768464000000,
+      25
+    ],
+    [
+      1768464180000,
+      -1
+    ],
+    [
+      1768464360000,
+      -2
+    ],
+    [
+      1768464540000,
+      40
+    ]
+  ],
+  "stressValueDescriptorsDTOList": [
+    {
+      "index": 0,
+      "key": "timestamp"
+    },
+    {
+      "index": 1,
+      "key": "stressLevel"
+    }
+  ]
+}

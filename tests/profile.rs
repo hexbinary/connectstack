@@ -18,11 +18,11 @@ async fn the_social_profile_is_typed_and_loses_nothing() {
         .await;
 
     let profile = logged_in(&server).social_profile().await.unwrap();
-    assert_eq!(profile.display_name, "synthetic-display-name");
-    assert_eq!(profile.full_name.as_deref(), Some("Synthetic Person"));
+    assert_eq!(profile.display_name(), Some("synthetic-display-name"));
+    assert_eq!(profile.full_name(), Some("Synthetic Person"));
     assert_eq!(serde_json::to_value(&profile).unwrap(), body);
-    // Debug shows the unmodelled fields' names, not their values.
-    let shown = format!("{:?}", profile.extra);
+    // Debug shows the field names, not their values.
+    let shown = format!("{profile:?}");
     assert!(
         shown.contains("location") && !shown.contains("Nowhere"),
         "{shown}"

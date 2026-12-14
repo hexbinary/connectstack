@@ -1,69 +1,8 @@
-//! Decoding Garmin's JSON (ADR-0002 §2). Adapted from spinstack's
-//! `decode.rs`.
-
-use std::sync::{Mutex, PoisonError};
+//! Decoding Garmin's JSON. Adapted from spinstack's `decode.rs`.
 
 use serde::de::DeserializeOwned;
-use serde_json::{Map, Value};
 
 use crate::Error;
-
-/// A response type that keeps the fields it does not model.
-pub(crate) trait Extra {
-    /// The type's name, as logged.
-    const NAME: &'static str;
-    /// Fields connectstack does not model, by name.
-    fn extra(&self) -> &Map<String, Value>;
-    /// Calls [`log_unmodelled`] on each nested response type.
-    fn log_nested(&self) {}
-}
-
-/// Implements [`Extra`] for a response type with an `extra` field; the
-/// listed fields (each a `Vec` or an `Option` of response types) are logged
-/// as nested types.
-macro_rules! impl_extra {
-    ($ty:ident $(, $nested:ident)*) => {
-        impl $crate::decode::Extra for $ty {
-            const NAME: &'static str = stringify!($ty);
-            fn extra(&self) -> &serde_json::Map<String, serde_json::Value> {
-                &self.extra
-            }
-            fn log_nested(&self) {
-                $( (&self.$nested).into_iter().for_each($crate::decode::log_unmodelled); )*
-            }
-        }
-    };
-}
-pub(crate) use impl_extra;
-
-/// Decodes `bytes` as `T`, as [`json`] does, and logs the names of the
-/// fields `T` does not model, at `debug`, once per type per process. Only
-/// names are logged: values can be personal data.
-pub(crate) fn typed<T: DeserializeOwned + Extra>(bytes: &[u8]) -> Result<T, Error> {
-    let value: T = json(bytes)?;
-    log_unmodelled(&value);
-    Ok(value)
-}
-
-/// Logs `value`'s unmodelled field names, then its nested types'.
-pub(crate) fn log_unmodelled<T: Extra>(value: &T) {
-    log_names(T::NAME, value.extra());
-    value.log_nested();
-}
-
-fn log_names(name: &'static str, extra: &Map<String, Value>) {
-    static LOGGED: Mutex<Vec<&'static str>> = Mutex::new(Vec::new());
-    if extra.is_empty() {
-        return;
-    }
-    let mut logged = LOGGED.lock().unwrap_or_else(PoisonError::into_inner);
-    if logged.contains(&name) {
-        return;
-    }
-    logged.push(name);
-    let fields: Vec<&str> = extra.keys().map(String::as_str).collect();
-    tracing::debug!(r#type = name, ?fields, "fields connectstack does not model");
-}
 
 /// Decodes `bytes` as `T`. On failure the error names where decoding failed
 /// (e.g. `access_token`), never the value found there, which can be
