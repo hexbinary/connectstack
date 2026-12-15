@@ -6,6 +6,16 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- A remembered password in an encrypted file (`EncryptedPassword`) now
+  has the username sealed with it, and is checked on load: a file copied
+  from another account is never used, as in spinstack. The format is
+  `connectstack-encrypted-password-v2`; a 0.1.0 file is not read. **After
+  upgrading, run `connectstack auth login --remember` once** to keep the
+  password again. Until then a dead refresh token stops with
+  `password_unavailable` (exit 3), and no login is attempted.
+
 ## [0.1.0] - 2026-12-14
 
 The first release. Every method and command below was run against a real

@@ -20,8 +20,9 @@ use crate::{Error, SessionState, StoreError};
 /// so a file cannot be passed off as another format or version.
 const FORMAT: &str = "connectstack-encrypted-session-v1";
 /// The same for a remembered password: a session file cannot be read as a
-/// password file, nor the other way round.
-const PASSWORD_FORMAT: &str = "connectstack-encrypted-password-v1";
+/// password file, nor the other way round. v2 seals the username with the
+/// password; a v1 file (0.1.0, password only) is not read.
+const PASSWORD_FORMAT: &str = "connectstack-encrypted-password-v2";
 
 /// A 256-bit key for [`EncryptedFileStore`].
 ///
@@ -187,14 +188,24 @@ fn open_bytes(
 /// (ADR-0004 §6).
 ///
 /// Sealed like [`EncryptedFileStore`] (AES-256-GCM, a key the caller
-/// supplies and keeps elsewhere, owner-only file, atomic writes). Hand it
-/// to the client as its [`PasswordSource`](crate::PasswordSource);
-/// connectstack reads it only when it must log in again.
+/// supplies and keeps elsewhere, owner-only file, atomic writes), but as
+/// its own format, so neither file can be read as the other even under the
+/// same key. The username is sealed with the password and checked on load,
+/// so a file copied from another account is never used. Hand it to the
+/// client as its [`PasswordSource`](crate::PasswordSource); connectstack
+/// reads it only when it must log in again.
 #[derive(Debug, Clone)]
 pub struct EncryptedPassword {
     path: PathBuf,
     key: EncryptionKey,
     username: String,
+}
+
+/// The password file's plaintext.
+#[derive(Serialize, Deserialize)]
+struct StoredPassword {
+    username: String,
+    password: String,
 }
 
 impl EncryptedPassword {
@@ -219,10 +230,16 @@ impl EncryptedPassword {
     ///
     /// [`StoreError::Io`] if the file cannot be written.
     pub fn save(&self, password: &SecretString) -> Result<(), StoreError> {
+        let stored = StoredPassword {
+            username: self.username.clone(),
+            password: password.expose_secret().to_owned(),
+        };
+        let plaintext = serde_json::to_vec(&stored).map(Zeroizing::new);
+        drop(Zeroizing::new(stored.password));
         let sealed = seal(
             &self.key,
             PASSWORD_FORMAT,
-            password.expose_secret().as_bytes(),
+            &plaintext.map_err(|_| StoreError::Corrupt)?,
         )?;
         write_atomically(&self.path, &sealed)
     }
@@ -231,15 +248,21 @@ impl EncryptedPassword {
     ///
     /// # Errors
     ///
-    /// [`StoreError::Corrupt`] for a wrong key or a damaged file;
-    /// [`StoreError::Io`] if it cannot be read.
+    /// [`StoreError::Corrupt`] if the file was sealed under another key,
+    /// changed, is not a password file of this version, or holds another
+    /// account's password; [`StoreError::Io`] if it cannot be read.
     pub fn load(&self) -> Result<Option<SecretString>, StoreError> {
         let Some(file) = read_if_present(&self.path)? else {
             return Ok(None);
         };
         let plaintext = open_bytes(&self.key, PASSWORD_FORMAT, &file)?;
-        let text = std::str::from_utf8(&plaintext).map_err(|_| StoreError::Corrupt)?;
-        Ok(Some(SecretString::from(text)))
+        let stored: StoredPassword =
+            serde_json::from_slice(&plaintext).map_err(|_| StoreError::Corrupt)?;
+        let password = SecretString::from(stored.password);
+        if stored.username != self.username {
+            return Err(StoreError::Corrupt);
+        }
+        Ok(Some(password))
     }
 
     /// Deletes the password, if there is one.
@@ -386,6 +409,35 @@ mod tests {
         file.delete().unwrap();
         file.delete().unwrap();
         assert!(file.load().unwrap().is_none());
+    }
+
+    #[test]
+    fn a_password_file_of_another_account_or_version_is_not_used() {
+        let dir = tempfile::tempdir().unwrap();
+        let key = EncryptionKey::generate().unwrap();
+        let path = dir.path().join("password.enc");
+        EncryptedPassword::new(&path, key.clone(), "user@example.test")
+            .save(&SecretString::from("synthetic-password"))
+            .unwrap();
+        let on_disk = std::fs::read_to_string(&path).unwrap();
+        assert!(on_disk.contains(PASSWORD_FORMAT));
+        assert!(!on_disk.contains("example.test"), "{on_disk}");
+
+        let other = EncryptedPassword::new(&path, key.clone(), "other@example.test");
+        assert!(matches!(other.load(), Err(StoreError::Corrupt)));
+        let source: crate::PasswordSource = other.into();
+        assert!(source.password().is_err());
+
+        // A 0.1.0 file: the bare password, sealed as v1.
+        let v1 = seal(
+            &key,
+            "connectstack-encrypted-password-v1",
+            b"synthetic-password",
+        )
+        .unwrap();
+        std::fs::write(&path, v1).unwrap();
+        let file = EncryptedPassword::new(&path, key, "user@example.test");
+        assert!(matches!(file.load(), Err(StoreError::Corrupt)));
     }
 
     #[test]
