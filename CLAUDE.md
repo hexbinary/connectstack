@@ -1,7 +1,8 @@
 # connectstack: project instructions
 
 An unofficial, open-source Rust client and agent-friendly CLI for the Garmin
-Connect API, meant for public GitHub and crates.io. The sibling of
+Connect API, public on GitHub (`hexbinary/connectstack`) and crates.io
+(`connectstack`, `connectstack-cli`). The sibling of
 `~/workspace/spinstack` (Peloton): follow its conventions unless an ADR here
 says otherwise. Read `README.md`, then `docs/adr/`.
 
@@ -31,13 +32,25 @@ says otherwise. Read `README.md`, then `docs/adr/`.
   reference for login and endpoints; where it informs code, say so in the
   commit or doc. No Garmin app identifier (client ids, user agents, app
   headers) is ever committed: the caller supplies them (ADR-0001 §10).
-- **Dependencies are minimal and justified,** as in spinstack's
-  `docs/practices.md`, and pass `cargo deny check`.
+- **Dependencies are minimal and justified** (`docs/practices.md`, after
+  spinstack's), and pass `cargo deny check`.
 - Decisions go in `docs/adr/` as numbered ADRs; never edit an accepted one.
 
 ## Working here
 - `make check` must pass before a commit: fmt, clippy (`-D warnings`), nextest
   and doctests, `cargo doc`, `cargo deny`. Nothing merges red.
 - Commit by hand with clear messages; no autocommit.
+- **Releases** follow `docs/releasing.md` (ADR-0005), every step of
+  "Every release" including the README's `V=` line. When the owner says to
+  release, Claude prepares the release commit, pushes it and, once CI is
+  green, pushes the tag: that makes only a draft. Publishing the draft is the owner's (it publishes both
+  crates to crates.io by trusted publishing; no token is ever handled),
+  unless the owner asks Claude to. Check `git branch` first: a manual
+  publish can leave the checkout detached on a tag.
+- **The owner's `connectstack` is the crates.io release** in
+  `~/.cargo/bin` (`cargo install connectstack-cli --locked`), not a local
+  build. Live CLI checks with it test the release; to check unreleased
+  code live, run `cargo run -p connectstack-cli --release --` (same
+  saved session and guard). After a release, offer to upgrade it.
 - Over ssh the login Keychain answers -25308; run Keychain work in the
   desktop login session (the owner has a script that does this).
